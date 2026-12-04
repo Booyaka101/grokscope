@@ -58,7 +58,7 @@ runner-drift 0
 rust-symbol-audit 2
 rust-symbol-audit-demo 0
 scanverdict 0
-shoebox 0
+shoebox 1
 shopify-upseller 0
 shoptill-pos 0
 studio-os 4
@@ -70,4 +70,4 @@ vaseweld 6
 whyhidden 0
 wow-addon-sim 0
 wow-secret-lint 1
-TOTALS 5 5
+TOTALS 4 5

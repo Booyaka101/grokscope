@@ -152,7 +152,7 @@ One POST to xAI's `/v1/responses` endpoint with the server-side `x_search` tool 
 ```bash
 npm install
 npm run build        # tsc -> dist/
-npm run test:e2e     # 174 checks against a doc-accurate local mock of /v1/responses
+npm run test:e2e     # 176 checks against a doc-accurate local mock of /v1/responses
 npm run verify:live  # the 3 acceptance queries against the REAL API (needs GROK_API_KEY, spends real credits)
 npm pack             # build the distributable tarball
 ```
@@ -171,7 +171,7 @@ The profile clause is dropped when no profiles were fetched, and the figure is d
 
 ## Contributing
 
-Issues and PRs welcome. The whole pipeline is testable offline (`npm run test:e2e`, 174 checks against a doc-accurate mock of xAI's `/v1/responses`), so you don't need an API key to hack on it. Good first contributions: new command modes (e.g. a `quotes` mode that surfaces the most-shared verbatim takes), output formats, shell completions, or a scheduled `watch run` recipe for GitHub Actions.
+Issues and PRs welcome. The whole pipeline is testable offline (`npm run test:e2e`, 176 checks against a doc-accurate mock of xAI's `/v1/responses`), so you don't need an API key to hack on it. Good first contributions: new command modes (e.g. a `quotes` mode that surfaces the most-shared verbatim takes), output formats, shell completions, or a scheduled `watch run` recipe for GitHub Actions.
 
 ## License
 

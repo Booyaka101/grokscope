@@ -37,7 +37,7 @@ import { runDemo, DEMO_NAMES, type DemoName } from './demo.js';
 import * as cache from './cache.js';
 import * as watch from './watch.js';
 
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 // A new xAI team starts with zero credits and 403s on every call, so getting a
 // key is only half the setup — say so here rather than letting the first call fail.
 const GET_KEY_MSG =

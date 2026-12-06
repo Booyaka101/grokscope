@@ -5,7 +5,7 @@
  *
  * Validates the incoming request against the documented schema (400 on any
  * mismatch, so e2e catches client-side wire bugs) and answers with realistic
- * Grok 4.5 output: inline [[N]](url) citations, url_citation annotations,
+ * Grok output: inline [[N]](url) citations, url_citation annotations,
  * top-level `citations`, usage. X post URLs carry real snowflake IDs so
  * recency tags resolve to genuine dates.
  */
@@ -21,9 +21,29 @@ export function xUrl(handle, daysAgo) {
   return `https://x.com/${handle}/status/${id}`;
 }
 
-function validateRequest(body, expectModel = 'grok-4.5') {
+function validateRequest(body, expectModel = 'grok-4.7') {
   const errors = [];
-  if (body.model !== expectModel) errors.push(`model must be '${expectModel}', got ${body.model}`);
+  const allowedModels = Array.isArray(expectModel) ? expectModel : [expectModel];
+  if (!allowedModels.includes(body.model)) {
+    errors.push(`model must be ${allowedModels.join(' or ')}, got ${body.model}`);
+  }
+  const knownBody = new Set(['model', 'instructions', 'input', 'tools', 'reasoning']);
+  for (const k of Object.keys(body)) {
+    if (!knownBody.has(k)) errors.push(`unknown request param: ${k}`);
+  }
+  if (body.reasoning !== undefined) {
+    if (!body.reasoning || typeof body.reasoning !== 'object' || Array.isArray(body.reasoning)) {
+      errors.push('reasoning must be an object { effort }');
+    } else {
+      for (const k of Object.keys(body.reasoning)) {
+        if (k !== 'effort') errors.push(`unknown reasoning param: ${k}`);
+      }
+      const validEfforts = new Set(['low', 'medium', 'high', 'xhigh']);
+      if (!validEfforts.has(body.reasoning.effort)) {
+        errors.push(`reasoning.effort must be low|medium|high|xhigh, got ${body.reasoning.effort}`);
+      }
+    }
+  }
   if (typeof body.instructions !== 'string' || !body.instructions)
     errors.push('instructions (system prompt) missing');
   if (!Array.isArray(body.input) || !body.input.length) errors.push('input array missing');
@@ -176,7 +196,15 @@ export function createMockServer(opts = {}) {
       res.end(
         JSON.stringify({
           object: 'list',
-          data: [{ id: 'grok-4.5' }, { id: 'grok-4.5-latest' }, { id: 'grok-3-mini' }],
+          data: [
+            { id: 'grok-4.7' },
+            { id: 'grok-4.7-latest' },
+            { id: 'grok-4.6' },
+            { id: 'grok-4.6-latest' },
+            { id: 'grok-4.5' },
+            { id: 'grok-4.5-latest' },
+            { id: 'grok-3-mini' },
+          ],
         }),
       );
       return;
@@ -251,10 +279,12 @@ export function createMockServer(opts = {}) {
       // body. x_search_calls stays for back-compat.
       const omitTicks = opts.omitCostTicks ?? process.env.MOCK_OMIT_COST_TICKS === '1';
       const omitCounts = opts.omitFetchCounts ?? process.env.MOCK_OMIT_FETCH_COUNTS === '1';
+      const inputTokens = opts.inputTokens ?? 1180;
+      const outputTokens = opts.outputTokens ?? 420;
       const usage = {
-        input_tokens: 1180,
-        output_tokens: 420,
-        total_tokens: 1600,
+        input_tokens: inputTokens,
+        output_tokens: outputTokens,
+        total_tokens: inputTokens + outputTokens,
         num_sources_used: urls.length,
         num_server_side_tools_used: urls.length,
         server_side_tool_usage_details: {

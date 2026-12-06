@@ -19,11 +19,13 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import type { ReasoningEffort } from './grok.js';
 
 export interface CacheMeta {
   command: string;
   query: string;
   model: string;
+  reasoningEffort?: ReasoningEffort;
   days: number;
   /** ISO timestamp the entry was written. */
   createdAt: string;
@@ -74,13 +76,19 @@ export function cacheKey(input: {
   system: string;
   user: string;
   xSearch: unknown;
+  reasoningEffort?: ReasoningEffort;
 }): string {
-  const json = JSON.stringify(canonical({
+  // Omit reasoningEffort when undefined so pre-1.6.0 cache keys still match.
+  const req: Record<string, unknown> = {
     model: input.model,
     system: input.system,
     user: input.user,
     xSearch: input.xSearch ?? {},
-  }));
+  };
+  if (input.reasoningEffort !== undefined) {
+    req.reasoningEffort = input.reasoningEffort;
+  }
+  const json = JSON.stringify(canonical(req));
   return createHash('sha256').update(json).digest('hex');
 }
 

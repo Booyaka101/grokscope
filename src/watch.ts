@@ -14,6 +14,7 @@
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { grokscopeHome } from './cache.js';
+import type { ReasoningEffort } from './grok.js';
 
 export type Sentiment = 'positive' | 'negative' | 'mixed' | 'unclear';
 export type Momentum = 'rising' | 'falling' | 'stable' | 'unclear';
@@ -29,6 +30,7 @@ export interface WatchSnapshot {
   at: string;
   days: number;
   model: string;
+  reasoningEffort?: ReasoningEffort;
   readings: TopicReading[];
 }
 

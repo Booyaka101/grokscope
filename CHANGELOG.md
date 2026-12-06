@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.0 - 2026-12-06
+
+### Grok 4.7 default, `--model` and `--reasoning` controls, tiered fallback pricing
+
+- **Default model bumped to `grok-4.7`** (`DEFAULT_MODEL` in `src/grok.ts`, `--help` Environment banner, `doctor` check, and `scripts/record-demo.mjs`), giving queries Grok 4.7's 500k context window and May 2026 knowledge cutoff by default.
+- **`--model <id>` flag** added to all search commands (`ask`, `compare`, `trending`, `release`, `pain`, `watch run`) and `doctor`. Resolution order is `--model`, then `GROK_MODEL`, then `grok-4.7`.
+- **`--reasoning <level>` flag** (`low`, `medium`, `high`, `xhigh`, exported via `REASONING_EFFORTS` / `ReasoningEffort`) added to all search commands. Invalid values fail fast with exit 1 before `GROK_API_KEY` is checked. When set, `askGrok` sends `reasoning: { effort }` on `POST /v1/responses` and the stderr spinner shows `, reasoning: <level>`. When omitted, `reasoning` is left out of the request body so custom or non-reasoning models work unchanged.
+- **Cache isolation and JSON/watch metadata**: `cache.cacheKey()` includes `reasoningEffort` only when defined, keeping pre-1.6.0 cache keys compatible when `--reasoning` is omitted while separating `--reasoning low` from `--reasoning high` and default runs. `CacheMeta`, `WatchSnapshot`, and `--json` output carry optional `reasoningEffort` when set.
+- **Tiered fallback pricing**: `MODEL_RATES` and `estimateCostUsd()` in `src/formatter.ts` now cover `grok-4.7`, `grok-4.7-latest`, `grok-4.6`, and `grok-4.6-latest` alongside `grok-4.5` and `grok-4.5-latest`, applying `[2, 6]` per million tokens below 200,000 input tokens and `[4, 12]` when `inputTokens >= 200_000` (while rejecting negative or non-finite counts).
+- **Mock server and e2e suite**: `test/mock-server.mjs` defaults `expectModel` to `grok-4.7`, whitelists `reasoning` on `/v1/responses`, serves `grok-4.7` / `grok-4.6` on `GET /models`, and supports `inputTokens` / `outputTokens` overrides. `test/e2e.mjs` grew from 148 to 176 checks covering `--model` precedence, `--reasoning` validation and wire payloads, `grok-4.7` encrypted reasoning output filtering, cache key isolation, history replay, and 200k+ tiered fallback pricing.
+
 ## 1.5.0 — 2026-09-25
 
 ### X Search's per-item cost on the cost line

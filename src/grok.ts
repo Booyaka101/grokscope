@@ -1,7 +1,7 @@
 /**
  * Thin wrapper around the xAI Responses API (POST {base}/responses).
  *
- * Grok 4.5's server-side agentic tools (x_search, web_search) are exposed on
+ * Grok's server-side agentic tools (x_search, web_search) are exposed on
  * the Responses API — not on legacy chat/completions — per
  * https://docs.x.ai/developers/tools/x-search. The interface is
  * OpenAI-compatible: Bearer auth, JSON in/out (https://docs.x.ai/overview).
@@ -70,6 +70,8 @@ export interface GrokRequest {
   system: string;
   user: string;
   xSearch?: XSearchConfig;
+  model?: string;
+  reasoningEffort?: ReasoningEffort;
 }
 
 export class GrokApiError extends Error {
@@ -86,15 +88,17 @@ export class GrokApiError extends Error {
 export const TICKS_PER_USD = 10_000_000_000;
 
 const DEFAULT_BASE_URL = 'https://api.x.ai/v1';
-const DEFAULT_MODEL = 'grok-4.5';
+export const DEFAULT_MODEL = 'grok-4.7';
+export const REASONING_EFFORTS = ['low', 'medium', 'high', 'xhigh'] as const;
+export type ReasoningEffort = (typeof REASONING_EFFORTS)[number];
 const REQUEST_TIMEOUT_MS = 300_000; // agentic search + reasoning can run minutes
 const MAX_ATTEMPTS = 3;
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function resolvedModel(): string {
-  return process.env.GROK_MODEL ?? DEFAULT_MODEL;
+export function resolvedModel(override?: string): string {
+  return override?.trim() || process.env.GROK_MODEL?.trim() || DEFAULT_MODEL;
 }
 
 export function resolvedBaseUrl(): string {
@@ -119,13 +123,14 @@ function buildXSearchTool(cfg: XSearchConfig): Record<string, unknown> {
 
 export async function askGrok(req: GrokRequest, apiKey: string): Promise<GrokResponse> {
   const baseUrl = resolvedBaseUrl();
-  const model = resolvedModel();
+  const model = resolvedModel(req.model);
 
-  const body = {
+  const body: Record<string, unknown> = {
     model,
     instructions: req.system,
     input: [{ role: 'user', content: req.user }],
     tools: [buildXSearchTool(req.xSearch ?? {})],
+    ...(req.reasoningEffort !== undefined ? { reasoning: { effort: req.reasoningEffort } } : {}),
   };
 
   let res: Response | undefined;

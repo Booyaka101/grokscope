@@ -6,7 +6,7 @@
  * plain text with raw URLs so output stays grep-able.
  */
 
-import type { Citation, GrokResult } from './grok.js';
+import type { Citation, GrokResult, ReasoningEffort } from './grok.js';
 
 const ansiEnabled = (): boolean =>
   Boolean(process.stdout.isTTY) &&
@@ -135,19 +135,30 @@ export function renderMarkdownDoc(result: GrokResult): string {
   return `${content.trimEnd()}${sourcesBlock}\n`;
 }
 
-// Published per-million-token rates ($ in, $ out) keyed by model id. GROK_MODEL
-// is overridable, so an unknown model yields no cost figure rather than a wrong
-// one billed at grok-4.5's rates. console.x.ai billing is always the truth.
+// Published per-million-token rates ($ in, $ out) keyed by model id, tiered at
+// 200k prompt tokens per https://docs.x.ai/docs/models. GROK_MODEL / --model is
+// overridable, so an unknown model yields no cost figure rather than a wrong
+// one. console.x.ai billing is always the truth.
 //
-// This table is the FALLBACK, not the primary figure: it hardcodes the
-// sub-200k-token tier, ignores the $0.30/M cached-input rate, and cannot see
+// This table is the FALLBACK, not the primary figure: it ignores cached-input
+// discounts ($0.50/$1.00 on 4.6/4.7, $0.30/$0.60 on 4.5) and cannot see
 // server-side tool spend (X Search is billed per post and per profile fetched,
-// separately from tokens), so it is wrong in both directions. The API's own
+// separately from tokens), so it can diverge in both directions. The API's
 // usage.cost_in_usd_ticks (parsed in grok.ts) is exact; this estimate remains
 // for proxies, older cached responses and the offline mock.
-const MODEL_RATES: Record<string, [number, number]> = {
-  'grok-4.5': [2, 6],
-  'grok-4.5-latest': [2, 6],
+const LONG_CONTEXT_THRESHOLD = 200_000;
+interface RateTier {
+  standard: [number, number];
+  long: [number, number];
+}
+const TIER_2_6_4_12: RateTier = { standard: [2, 6], long: [4, 12] };
+const MODEL_RATES: Record<string, RateTier> = {
+  'grok-4.7': TIER_2_6_4_12,
+  'grok-4.7-latest': TIER_2_6_4_12,
+  'grok-4.6': TIER_2_6_4_12,
+  'grok-4.6-latest': TIER_2_6_4_12,
+  'grok-4.5': TIER_2_6_4_12,
+  'grok-4.5-latest': TIER_2_6_4_12,
 };
 
 // X Search list prices from 2026-09-21: $5 per 1k posts, $10 per 1k user
@@ -171,9 +182,9 @@ export function estimateCostUsd(
   inputTokens?: number,
   outputTokens?: number,
 ): number | undefined {
-  const rate = MODEL_RATES[model];
-  if (!rate || inputTokens === undefined || outputTokens === undefined) return undefined;
-  const [inRate, outRate] = rate;
+  const tier = MODEL_RATES[model];
+  if (!tier || inputTokens === undefined || outputTokens === undefined) return undefined;
+  const [inRate, outRate] = inputTokens >= LONG_CONTEXT_THRESHOLD ? tier.long : tier.standard;
   return (inputTokens * inRate + outputTokens * outRate) / 1_000_000;
 }
 
@@ -194,6 +205,7 @@ export interface JsonMeta {
   command: string;
   query: string;
   model: string;
+  reasoningEffort?: ReasoningEffort;
   searchWindowDays: number;
   version: string;
 }
@@ -217,6 +229,7 @@ export function renderJson(result: GrokResult, meta: JsonMeta, extra?: Record<st
       command: meta.command,
       query: meta.query,
       model: meta.model,
+      ...(meta.reasoningEffort !== undefined ? { reasoningEffort: meta.reasoningEffort } : {}),
       searchWindowDays: meta.searchWindowDays,
       generatedAt: new Date().toISOString(),
       content,

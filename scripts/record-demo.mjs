@@ -13,6 +13,8 @@
 
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { DEFAULT_MODEL } from '../dist/grok.js';
+import { estimateCostUsd } from '../dist/formatter.js';
 import {
   askSystem,
   compareSystem,
@@ -29,7 +31,7 @@ if (!key) {
   process.exit(1);
 }
 const base = (process.env.GROK_BASE_URL ?? 'https://api.x.ai/v1').replace(/\/$/, '');
-const model = process.env.GROK_MODEL ?? 'grok-4.5';
+const model = process.env.GROK_MODEL || DEFAULT_MODEL;
 const today = new Date().toISOString().slice(0, 10);
 
 const DEMOS = [
@@ -97,11 +99,12 @@ for (const d of DEMOS) {
   writeFileSync(`${outDir}${d.name}.json`, `${JSON.stringify(fixture, null, 2)}\n`);
   const usage = response.usage ?? {};
   // Prefer the exact billed figure (1 USD = 10^10 ticks); estimate as fallback.
+  const est = estimateCostUsd(model, usage.input_tokens, usage.output_tokens);
   const cost =
     typeof usage.cost_in_usd_ticks === 'number' && usage.cost_in_usd_ticks >= 0
       ? ` ($${(usage.cost_in_usd_ticks / 1e10).toFixed(4)} billed)`
-      : usage.input_tokens && usage.output_tokens
-        ? ` (~$${((usage.input_tokens * 2 + usage.output_tokens * 6) / 1_000_000).toFixed(4)} estimated)`
+      : est !== undefined
+        ? ` (~$${est.toFixed(4)} estimated)`
         : '';
   console.log(`  wrote demo/${d.name}.json${cost}`);
 }

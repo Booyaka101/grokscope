@@ -11,6 +11,7 @@
  */
 
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import os from 'node:os';
@@ -149,7 +150,7 @@ const env = { GROK_API_KEY: 'xai-test-key', GROK_BASE_URL: `http://127.0.0.1:${p
 {
   const r = await runCli(['doctor'], env);
   check('doctor -> healthy setup exits 0', r.code === 0, r.stdout + r.stderr);
-  check('doctor -> validates key + model', /PASS {2}key valid: yes/.test(r.stdout) && /PASS {2}model grok-4.5: available/.test(r.stdout), r.stdout);
+  check('doctor -> validates key + model', /PASS {2}key valid: yes/.test(r.stdout) && /PASS {2}model grok-4\.7: available/.test(r.stdout), r.stdout);
   const bad = await runCli(['doctor'], { ...env, GROK_API_KEY: 'bad-key' });
   check('doctor -> invalid key exits 1 with FAIL', bad.code === 1 && /FAIL {2}key valid: no/.test(bad.stdout), bad.stdout);
   const noKey = await runCli(['doctor'], {});
@@ -829,6 +830,258 @@ await mock.close();
   const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
   const r = await runCli(['--version'], {});
   check('version -> --version matches package.json', r.stdout.trim() === pkg.version, `${r.stdout.trim()} vs ${pkg.version}`);
+}
+
+// 28. v1.6.0: grok-4.7 default, --model, --reasoning, cache isolation, tiered fallback
+{
+  const grok = await import(new URL('../dist/grok.js', import.meta.url).href);
+  const cache = await import(new URL('../dist/cache.js', import.meta.url).href);
+  const fmt = await import(new URL('../dist/formatter.js', import.meta.url).href);
+
+  // Unit checks: defaults, model resolution, cache key backwards-compatibility, tiered pricing.
+  check(
+    'defaults -> DEFAULT_MODEL is grok-4.7 and REASONING_EFFORTS matches docs',
+    grok.DEFAULT_MODEL === 'grok-4.7' &&
+      JSON.stringify(grok.REASONING_EFFORTS) === '["low","medium","high","xhigh"]',
+    `${grok.DEFAULT_MODEL} ${JSON.stringify(grok.REASONING_EFFORTS)}`,
+  );
+  check(
+    'resolvedModel -> override beats env beats default, empty falls back',
+    grok.resolvedModel() === 'grok-4.7' &&
+      grok.resolvedModel('grok-4.6') === 'grok-4.6' &&
+      grok.resolvedModel('') === 'grok-4.7',
+  );
+
+  const pre16Key = createHash('sha256')
+    .update(JSON.stringify({ model: 'grok-4.7', system: 's', user: 'u', xSearch: {} }))
+    .digest('hex');
+  const kDefault = cache.cacheKey({ model: 'grok-4.7', system: 's', user: 'u', xSearch: {} });
+  const kLow = cache.cacheKey({ model: 'grok-4.7', system: 's', user: 'u', xSearch: {}, reasoningEffort: 'low' });
+  const kHigh = cache.cacheKey({ model: 'grok-4.7', system: 's', user: 'u', xSearch: {}, reasoningEffort: 'high' });
+  const k46 = cache.cacheKey({ model: 'grok-4.6', system: 's', user: 'u', xSearch: {} });
+  check(
+    'cacheKey -> backwards-compatible without reasoningEffort, isolated across effort and model',
+    kDefault === pre16Key &&
+      kDefault !== kLow &&
+      kLow !== kHigh &&
+      kDefault !== kHigh &&
+      kDefault !== k46,
+  );
+
+  const tieredModels = ['grok-4.7', 'grok-4.7-latest', 'grok-4.6', 'grok-4.6-latest', 'grok-4.5', 'grok-4.5-latest'];
+  check(
+    'estimateCostUsd -> tiered at 200k input tokens ([2,6] below, [4,12] at/above)',
+    tieredModels.every(
+      (m) =>
+        fmt.estimateCostUsd(m, 199_999, 1_000) === 0.405998 &&
+        fmt.estimateCostUsd(m, 200_000, 1_000) === 0.812 &&
+        fmt.estimateCostUsd(m, 250_000, 10_000) === 1.12,
+    ) && fmt.estimateCostUsd('grok-9.9', 1000, 500) === undefined,
+  );
+
+  // Help banner and option discovery.
+  const helpTop = await runCli(['--help'], {});
+  const helpAsk = await runCli(['ask', '--help'], {});
+  const helpWatchRun = await runCli(['watch', 'run', '--help'], {});
+  check(
+    'help -> Environment banner and shared options document grok-4.7, --model, --reasoning',
+    helpTop.stdout.includes('default: grok-4.7') &&
+      !helpTop.stdout.includes('grok-4.5') &&
+      helpAsk.stdout.includes('--model <id>') &&
+      helpAsk.stdout.includes('--reasoning <level>') &&
+      helpWatchRun.stdout.includes('--model <id>') &&
+      helpWatchRun.stdout.includes('--reasoning <level>'),
+    helpTop.stdout,
+  );
+
+  // Fail-fast --reasoning validation before requireApiKey() and before any network call.
+  for (const [label, args] of [
+    ['ask invalid reasoning', ['ask', 'q', '--reasoning', 'turbo']],
+    ['ask empty reasoning', ['ask', 'q', '--reasoning', '']],
+    ['watch run invalid reasoning', ['watch', 'run', '--reasoning', 'turbo']],
+  ]) {
+    const r = await runCli(args, { GROKSCOPE_HOME: path.join(TMP_HOME, 'bad-reasoning-home') });
+    check(
+      `validation -> ${label} fails before API key check`,
+      r.code === 1 &&
+        /Invalid --reasoning value/.test(r.stderr) &&
+        /low, medium, high, xhigh/.test(r.stderr) &&
+        !/Get a key at https:\/\/console\.x\.ai/.test(r.stderr),
+      r.stderr,
+    );
+  }
+
+  async function withMock(mockOpts, home, fn) {
+    const m = createMockServer(mockOpts);
+    const port = await m.listen();
+    const env = {
+      GROK_API_KEY: 'xai-test-key',
+      GROK_BASE_URL: `http://127.0.0.1:${port}/v1`,
+      GROKSCOPE_HOME: path.join(TMP_HOME, home),
+    };
+    try {
+      return await fn((args, extraEnv = {}) => runCli(args, { ...env, ...extraEnv }), m);
+    } finally {
+      await m.close();
+    }
+  }
+
+  // Worked example: --model grok-4.7 --reasoning low --json, cache isolation, history replay, fallback.
+  await withMock({ omitCostTicks: true }, 'v16-worked-home', async (cli, m) => {
+    const rDefault = await cli(['ask', 'bun 2.0 adoption', '--json']);
+    const reqDefault = m.requests.at(-1);
+    const jDefault = JSON.parse(rDefault.stdout);
+    check(
+      'default -> sends grok-4.7, omits reasoning on wire and reasoningEffort in JSON',
+      rDefault.code === 0 &&
+        reqDefault?.model === 'grok-4.7' &&
+        !('reasoning' in reqDefault) &&
+        jDefault?.model === 'grok-4.7' &&
+        !('reasoningEffort' in jDefault) &&
+        /via grok-4\.7\.\.\./.test(rDefault.stderr),
+      `${JSON.stringify(reqDefault)} ${rDefault.stderr}`,
+    );
+
+    const rLow = await cli(['ask', 'bun 2.0 adoption', '--model', 'grok-4.7', '--reasoning', 'low', '--json']);
+    const reqLow = m.requests.at(-1);
+    const jLow = JSON.parse(rLow.stdout);
+    check(
+      'worked example -> sends model grok-4.7 + reasoning.effort low, clean fallback estimate',
+      rLow.code === 0 &&
+        m.requests.length === 2 &&
+        reqLow?.model === 'grok-4.7' &&
+        reqLow?.reasoning?.effort === 'low' &&
+        jLow?.model === 'grok-4.7' &&
+        jLow?.reasoningEffort === 'low' &&
+        jLow?.usage?.costExact === false &&
+        jLow?.usage?.estimatedCostUsd === 0.00488 &&
+        jLow?.usage?.costUsd === 0.00488 &&
+        /via grok-4\.7, reasoning: low/.test(rLow.stderr),
+      `${JSON.stringify(reqLow)} ${rLow.stderr}`,
+    );
+
+    const rLowHit = await cli(['ask', 'bun 2.0 adoption', '--model', 'grok-4.7', '--reasoning', 'low', '--json']);
+    check(
+      'cache -> identical --reasoning low hits cache with 0 new API calls',
+      rLowHit.code === 0 && m.requests.length === 2 && /from cache/.test(rLowHit.stderr) && JSON.parse(rLowHit.stdout)?.reasoningEffort === 'low',
+      rLowHit.stderr,
+    );
+
+    const rHigh = await cli(['ask', 'bun 2.0 adoption', '--model', 'grok-4.7', '--reasoning', 'high', '--json']);
+    check(
+      'cache -> --reasoning high misses low/default cache and sends effort high',
+      rHigh.code === 0 && m.requests.length === 3 && m.requests.at(-1)?.reasoning?.effort === 'high' && JSON.parse(rHigh.stdout)?.reasoningEffort === 'high',
+      rHigh.stderr,
+    );
+
+    // History entries preserve reasoningEffort only when it was passed.
+    const histOutputs = await Promise.all([1, 2, 3].map((i) => cli(['history', String(i), '--json'])));
+    const histEfforts = histOutputs.map((h) => JSON.parse(h.stdout)?.reasoningEffort ?? 'none').sort();
+    check(
+      'history -> re-printed JSON carries distinct reasoningEffort values across cached runs',
+      histOutputs.every((h) => h.code === 0) &&
+        m.requests.length === 3 &&
+        JSON.stringify(histEfforts) === '["high","low","none"]',
+      JSON.stringify(histEfforts),
+    );
+  });
+
+  // Pre-1.6.0 cache entry (written without reasoningEffort) hits when --reasoning is omitted.
+  await withMock({}, 'v16-pre16-cache-home', async (cli, m) => {
+    const rSeed = await cli(['ask', 'pre16 compat probe', '--json']);
+    const preHome = path.join(TMP_HOME, 'v16-pre16-cache-home', 'cache');
+    const [cacheFile] = (await import('node:fs')).readdirSync(preHome);
+    const cachePath = path.join(preHome, cacheFile);
+    const stored = JSON.parse(readFileSync(cachePath, 'utf8'));
+    delete stored.meta.reasoningEffort;
+    writeFileSync(cachePath, JSON.stringify(stored));
+    const rHit = await cli(['ask', 'pre16 compat probe', '--json']);
+    check(
+      'cache -> pre-1.6.0 cache entry without reasoningEffort hits when --reasoning omitted',
+      rSeed.code === 0 && rHit.code === 0 && m.requests.length === 1 && /from cache/.test(rHit.stderr) && !('reasoningEffort' in JSON.parse(rHit.stdout)),
+      rHit.stderr,
+    );
+  });
+
+  // Model override precedence: --model beats GROK_MODEL env; doctor honors both.
+  await withMock({ expectModel: 'grok-4.6' }, 'v16-model-override-home', async (cli, m) => {
+    const r = await cli(['ask', 'override probe', '--model', 'grok-4.6', '--json'], { GROK_MODEL: 'grok-4.5' });
+    check(
+      'model override -> --model beats GROK_MODEL on wire, JSON, and spinner',
+      r.code === 0 &&
+        m.requests.at(-1)?.model === 'grok-4.6' &&
+        JSON.parse(r.stdout)?.model === 'grok-4.6' &&
+        /via grok-4\.6\.\.\./.test(r.stderr),
+      r.stderr,
+    );
+
+    const docFlag = await cli(['doctor', '--model', 'grok-4.6']);
+    const docEnv = await cli(['doctor'], { GROK_MODEL: 'grok-4.6' });
+    check(
+      'doctor -> honors --model flag and GROK_MODEL override',
+      docFlag.code === 0 &&
+        /PASS {2}model grok-4\.6: available/.test(docFlag.stdout) &&
+        docEnv.code === 0 &&
+        /PASS {2}model grok-4\.6: available/.test(docEnv.stdout),
+      `${docFlag.stdout}\n${docEnv.stdout}`,
+    );
+  });
+
+  // All 4 reasoning efforts and all shared commands forward --model + --reasoning.
+  await withMock({ expectModel: ['grok-4.7', 'grok-4.6'] }, 'v16-modes-home', async (cli, m) => {
+    for (const effort of ['low', 'medium', 'high', 'xhigh']) {
+      const r = await cli(['ask', `effort-${effort}`, '--reasoning', effort, '--json']);
+      check(
+        `reasoning -> --reasoning ${effort} accepted end-to-end`,
+        r.code === 0 && m.requests.at(-1)?.reasoning?.effort === effort && JSON.parse(r.stdout)?.reasoningEffort === effort,
+        r.stderr,
+      );
+    }
+
+    for (const [cmdName, args] of [
+      ['compare', ['compare', 'react', 'solidjs', '--model', 'grok-4.6', '--reasoning', 'low', '--json']],
+      ['trending', ['trending', '--topics', 'rust,go', '--model', 'grok-4.6', '--reasoning', 'low', '--json']],
+      ['release', ['release', 'bun', '2.0', '--model', 'grok-4.6', '--reasoning', 'low', '--json']],
+      ['pain', ['pain', 'webpack', '--model', 'grok-4.6', '--reasoning', 'low', '--json']],
+    ]) {
+      const r = await cli(args);
+      const req = m.requests.at(-1);
+      const j = JSON.parse(r.stdout);
+      check(
+        `command -> ${cmdName} forwards --model and --reasoning`,
+        r.code === 0 && req?.model === 'grok-4.6' && req?.reasoning?.effort === 'low' && j?.model === 'grok-4.6' && j?.reasoningEffort === 'low',
+        r.stderr,
+      );
+    }
+
+    await cli(['watch', 'add', 'bun']);
+    const wr = await cli(['watch', 'run', '--model', 'grok-4.6', '--reasoning', 'medium', '--json']);
+    const wj = JSON.parse(wr.stdout);
+    const wlog = JSON.parse((await cli(['watch', 'log', '--json'])).stdout);
+    check(
+      'watch run -> forwards --model/--reasoning, prints spinner, persists snapshot metadata',
+      wr.code === 0 &&
+        m.requests.at(-1)?.model === 'grok-4.6' &&
+        m.requests.at(-1)?.reasoning?.effort === 'medium' &&
+        /via grok-4\.6, reasoning: medium/.test(wr.stderr) &&
+        wj?.model === 'grok-4.6' &&
+        wj?.reasoningEffort === 'medium' &&
+        wlog?.[0]?.model === 'grok-4.6' &&
+        wlog?.[0]?.reasoningEffort === 'medium',
+      `${wr.stderr} ${JSON.stringify(wlog)}`,
+    );
+  });
+
+  // CLI >= 200k tiered fallback estimate when cost_in_usd_ticks is absent.
+  await withMock({ omitCostTicks: true, inputTokens: 250_000, outputTokens: 10_000 }, 'v16-tier200k-home', async (cli) => {
+    const r = await cli(['ask', 'long context probe', '--model', 'grok-4.7', '--json']);
+    const u = JSON.parse(r.stdout)?.usage;
+    check(
+      'tiered fallback -> CLI >= 200k input tokens uses $4/$12 rates',
+      r.code === 0 && u?.estimatedCostUsd === 1.12 && u?.costUsd === 1.12 && u?.costExact === false && /~\$1\.1200 \(estimated\)/.test(r.stderr),
+      `${JSON.stringify(u)} ${r.stderr}`,
+    );
+  });
 }
 
 const failed = results.filter((r) => !r.pass).length;

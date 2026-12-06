@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * grokscope — real-time developer community intelligence from X,
- * powered by Grok 4.5's native x_search tool.
+ * powered by Grok 4.7's native x_search tool.
  */
 
 import { Command } from 'commander';
@@ -11,9 +11,12 @@ import {
   parseResponse,
   resolvedModel,
   resolvedBaseUrl,
+  DEFAULT_MODEL,
+  REASONING_EFFORTS,
   FORBIDDEN_HINT,
   GrokApiError,
   type GrokResult,
+  type ReasoningEffort,
   type XSearchConfig,
 } from './grok.js';
 import {
@@ -63,6 +66,8 @@ interface SharedOpts {
   md?: boolean;
   fresh?: boolean;
   maxAge?: string;
+  model?: string;
+  reasoning?: string;
 }
 
 function resolveDays(opts: SharedOpts, defaultDays: number): number {
@@ -106,6 +111,42 @@ function validateHandleOpts(opts: SharedOpts): void {
     console.error(`--exclude accepts at most ${MAX_HANDLES} handles (got ${exclude.length}).`);
     process.exit(1);
   }
+}
+
+/** Resolve --reasoning to a supported level, or exit 1 before any API call. */
+function resolveReasoningEffort(raw?: string): ReasoningEffort | undefined {
+  if (raw === undefined) return undefined;
+  if ((REASONING_EFFORTS as readonly string[]).includes(raw)) {
+    return raw as ReasoningEffort;
+  }
+  console.error(
+    `Invalid --reasoning value: ${raw} (expected one of: ${REASONING_EFFORTS.join(', ')})`,
+  );
+  process.exit(1);
+}
+
+/** Validate shared search flags up front before checking the API key. */
+function validateSharedOpts(opts: SharedOpts): ReasoningEffort | undefined {
+  if (opts.json && opts.md) {
+    console.error('--json and --md are mutually exclusive — pick one.');
+    process.exit(1);
+  }
+  validateHandleOpts(opts);
+  return resolveReasoningEffort(opts.reasoning);
+}
+
+function modelSpinnerSuffix(model: string, reasoningEffort?: ReasoningEffort): string {
+  return reasoningEffort ? `${model}, reasoning: ${reasoningEffort}` : model;
+}
+
+function failRun(stop: () => void, err: unknown): never {
+  stop();
+  if (err instanceof GrokApiError) {
+    console.error(`Error: ${err.message}`);
+  } else {
+    console.error(`Unexpected error: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  process.exit(1);
 }
 
 /** Resolve --max-age (hours) to ms; default 24h. */
@@ -162,13 +203,20 @@ interface RunMeta {
 }
 
 /** Render a result to stdout in the format the flags select (shared by live/cache/history). */
-function renderOutput(result: GrokResult, opts: SharedOpts, meta: RunMeta, model: string): void {
+function renderOutput(
+  result: GrokResult,
+  opts: SharedOpts,
+  meta: RunMeta,
+  model: string,
+  reasoningEffort?: ReasoningEffort,
+): void {
   if (opts.json) {
     process.stdout.write(
       renderJson(result, {
         command: meta.command,
         query: meta.query,
         model,
+        ...(reasoningEffort !== undefined ? { reasoningEffort } : {}),
         searchWindowDays: meta.days,
         version: VERSION,
       }),
@@ -218,24 +266,20 @@ function plural(n: number, noun: string): string {
 }
 
 async function run(system: string, user: string, opts: SharedOpts, meta: RunMeta): Promise<void> {
-  if (opts.json && opts.md) {
-    console.error('--json and --md are mutually exclusive — pick one.');
-    process.exit(1);
-  }
   // Flag-named validation before we ever ask for a key (findings #4, #9).
-  validateHandleOpts(opts);
+  const reasoningEffort = validateSharedOpts(opts);
   const apiKey = requireApiKey();
   const xSearch = xSearchFromOpts(opts, meta.days);
-  const model = resolvedModel();
+  const model = resolvedModel(opts.model?.trim());
 
-  // Cache: an identical request (same model/system/user/window) re-renders for
-  // free. Format-only changes (--json/--md) keep the same key, so they hit too.
-  const key = cache.cacheKey({ model, system, user, xSearch });
+  // Cache: an identical request (same model/reasoning/system/user/window)
+  // re-renders for free. Format-only changes (--json/--md) keep the same key.
+  const key = cache.cacheKey({ model, system, user, xSearch, reasoningEffort });
   if (!opts.fresh) {
     const hit = cache.get(key, resolveMaxAgeMs(opts));
     if (hit) {
       const cached = parseResponse(hit.response);
-      renderOutput(cached, opts, meta, model);
+      renderOutput(cached, opts, meta, model, reasoningEffort);
       // The cached raw body carries the original run's cost_in_usd_ticks, so a
       // hit reports the same exact figure the live run printed (the hit itself
       // costs nothing — the note on the next line says so).
@@ -245,9 +289,14 @@ async function run(system: string, user: string, opts: SharedOpts, meta: RunMeta
     }
   }
 
-  const stop = startSpinner(`Searching X (last ${meta.days} days) via ${model}`);
+  const stop = startSpinner(
+    `Searching X (last ${meta.days} days) via ${modelSpinnerSuffix(model, reasoningEffort)}`,
+  );
   try {
-    const { result, raw } = await askGrok({ system, user, xSearch }, apiKey);
+    const { result, raw } = await askGrok(
+      { system, user, xSearch, model, reasoningEffort },
+      apiKey,
+    );
     stop();
     if (!result.content.trim()) {
       console.error('The model returned an empty response. Try rephrasing your query.');
@@ -257,22 +306,17 @@ async function run(system: string, user: string, opts: SharedOpts, meta: RunMeta
       command: meta.command,
       query: meta.query,
       model,
+      ...(reasoningEffort !== undefined ? { reasoningEffort } : {}),
       days: meta.days,
       createdAt: new Date().toISOString(),
     });
     if (result.incomplete) {
       console.error('⚠ Response was truncated (likely a token limit) — try a narrower query.');
     }
-    renderOutput(result, opts, meta, model);
+    renderOutput(result, opts, meta, model, reasoningEffort);
     printCostLine(model, result);
   } catch (err) {
-    stop();
-    if (err instanceof GrokApiError) {
-      console.error(`Error: ${err.message}`);
-    } else {
-      console.error(`Unexpected error: ${err instanceof Error ? err.message : String(err)}`);
-    }
-    process.exit(1);
+    failRun(stop, err);
   }
 }
 
@@ -281,7 +325,7 @@ const program = new Command();
 program
   .name('grokscope')
   .description(
-    'Real-time developer community intelligence from X, powered by Grok 4.5 x_search.\nRequires GROK_API_KEY (get one at https://console.x.ai).',
+    `Real-time developer community intelligence from X, powered by Grok 4.7 x_search.\nRequires GROK_API_KEY (get one at https://console.x.ai).`,
   )
   .version(VERSION)
   .addHelpText(
@@ -289,6 +333,7 @@ program
     `
 Examples:
   $ grokscope ask "bun vs node in 2026"
+  $ grokscope ask "bun 2.0 adoption" --model grok-4.7 --reasoning low
   $ grokscope ask "htmx in production" --handles htmx_org --days 60
   $ grokscope compare react solidjs
   $ grokscope trending --topics "rust,typescript,go"
@@ -306,7 +351,7 @@ Examples:
 
 Environment:
   GROK_API_KEY   xAI API key (required; XAI_API_KEY also works)
-  GROK_MODEL     override model (default: grok-4.5)
+  GROK_MODEL     override model (default: ${DEFAULT_MODEL})
   GROK_BASE_URL  override API base (default: https://api.x.ai/v1)
   GROKSCOPE_HOME cache directory (default: ~/.grokscope)
   NO_COLOR       disable ANSI styling`,
@@ -319,6 +364,8 @@ const withSharedOpts = (cmd: Command): Command =>
     .option('--days <n>', 'how many days back to search')
     .option('--images', 'let Grok analyze images in posts')
     .option('--videos', 'let Grok analyze videos in posts')
+    .option('--model <id>', `override xAI model (default: GROK_MODEL or ${DEFAULT_MODEL})`)
+    .option('--reasoning <level>', `reasoning effort: ${REASONING_EFFORTS.join(' | ')}`)
     .option('--json', 'machine-readable JSON output (for CI/scripts)')
     .option('--md', 'clean markdown output (for newsletters/notes)')
     .option('--fresh', 'bypass the cache and fetch fresh (overwrites the cached copy)')
@@ -463,11 +510,7 @@ withSharedOpts(
     .command('run')
     .description('take a sentiment snapshot of every watched topic and diff it against the last run'),
 ).action(async (opts: SharedOpts) => {
-  if (opts.json && opts.md) {
-    console.error('--json and --md are mutually exclusive — pick one.');
-    process.exit(1);
-  }
-  validateHandleOpts(opts);
+  const reasoningEffort = validateSharedOpts(opts);
   const topics = watch.loadTopics();
   if (topics.length === 0) {
     console.error('No watched topics yet. Add some first:  grokscope watch add rust typescript');
@@ -478,24 +521,28 @@ withSharedOpts(
   const system = trendingSystem(days);
   const user = trendingPrompt(topics, days);
   const xSearch = xSearchFromOpts(opts, days);
-  const model = resolvedModel();
+  const model = resolvedModel(opts.model?.trim());
 
   // A snapshot is a fresh sample by definition, so the cache is never read here —
   // only written, so `grokscope history` can re-print the report for free.
   const stop = startSpinner(
-    `Snapshotting ${topics.length} topic${topics.length === 1 ? '' : 's'} (last ${days} days) via ${model}`,
+    `Snapshotting ${topics.length} topic${topics.length === 1 ? '' : 's'} (last ${days} days) via ${modelSpinnerSuffix(model, reasoningEffort)}`,
   );
   try {
-    const { result, raw } = await askGrok({ system, user, xSearch }, apiKey);
+    const { result, raw } = await askGrok(
+      { system, user, xSearch, model, reasoningEffort },
+      apiKey,
+    );
     stop();
     if (!result.content.trim()) {
       console.error('The model returned an empty response. Try again, or trim the topic list.');
       process.exit(1);
     }
-    cache.put(cache.cacheKey({ model, system, user, xSearch }), raw, {
+    cache.put(cache.cacheKey({ model, system, user, xSearch, reasoningEffort }), raw, {
       command: 'watch',
       query: topics.join(', '),
       model,
+      ...(reasoningEffort !== undefined ? { reasoningEffort } : {}),
       days,
       createdAt: new Date().toISOString(),
     });
@@ -505,13 +552,26 @@ withSharedOpts(
     const readings = watch.parseTopicReadings(result.content, topics);
     const prev = watch.loadSnapshots().at(-1);
     const deltas = watch.diffReadings(readings, prev);
-    watch.appendSnapshot({ at: new Date().toISOString(), days, model, readings });
+    watch.appendSnapshot({
+      at: new Date().toISOString(),
+      days,
+      model,
+      ...(reasoningEffort !== undefined ? { reasoningEffort } : {}),
+      readings,
+    });
 
     if (opts.json) {
       process.stdout.write(
         renderJson(
           result,
-          { command: 'watch', query: topics.join(', '), model, searchWindowDays: days, version: VERSION },
+          {
+            command: 'watch',
+            query: topics.join(', '),
+            model,
+            ...(reasoningEffort !== undefined ? { reasoningEffort } : {}),
+            searchWindowDays: days,
+            version: VERSION,
+          },
           { watch: { previousSnapshotAt: prev?.at, topics: deltas } },
         ),
       );
@@ -529,13 +589,7 @@ withSharedOpts(
     }
     printCostLine(model, result);
   } catch (err) {
-    stop();
-    if (err instanceof GrokApiError) {
-      console.error(`Error: ${err.message}`);
-    } else {
-      console.error(`Unexpected error: ${err instanceof Error ? err.message : String(err)}`);
-    }
-    process.exit(1);
+    failRun(stop, err);
   }
 });
 
@@ -575,7 +629,8 @@ watchCmd
 program
   .command('doctor')
   .description('check your setup: API key, connectivity, model availability (free — no tokens spent)')
-  .action(async () => {
+  .option('--model <id>', `override xAI model to check (default: GROK_MODEL or ${DEFAULT_MODEL})`)
+  .action(async (opts: { model?: string }) => {
     const rows: Array<[boolean | 'warn', string]> = [];
     let forbiddenHint = false;
     console.log(`GrokScope doctor v${VERSION}\n`);
@@ -611,7 +666,7 @@ program
         ]);
       } else if (health.keyValid === true) {
         rows.push([true, 'key valid: yes']);
-        const model = resolvedModel();
+        const model = resolvedModel(opts.model?.trim());
         if (!health.models?.length) {
           rows.push(['warn', `model ${model}: could not verify (model list unavailable)`]);
         } else if (health.models.includes(model)) {
@@ -687,6 +742,7 @@ program
       opts,
       { command: entry.meta.command, query: entry.meta.query, days: entry.meta.days },
       entry.meta.model,
+      entry.meta.reasoningEffort,
     );
     // Same exact billed figure as the original run (ticks travel with the raw body).
     printCostLine(entry.meta.model, replayed);

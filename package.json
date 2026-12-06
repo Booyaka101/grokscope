@@ -1,7 +1,7 @@
 {
   "name": "grokscope",
   "version": "1.5.0",
-  "description": "Real-time developer community intelligence from X — powered by Grok 4.5's native X search tool. Ask, compare, and track what developers are actually saying.",
+  "description": "Real-time developer community intelligence from X, powered by Grok 4.7's native X search tool. Ask, compare, and track what developers are actually saying.",
   "type": "module",
   "bin": {
     "grokscope": "dist/cli.js"

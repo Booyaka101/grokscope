@@ -13,7 +13,7 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createMockServer } from './mock-server.mjs';
@@ -663,6 +663,21 @@ await mock.close();
   await nm.close();
 }
 
+async function withMock(mockOpts, home, fn) {
+  const m = createMockServer(mockOpts);
+  const port = await m.listen();
+  const env = {
+    GROK_API_KEY: 'xai-test-key',
+    GROK_BASE_URL: `http://127.0.0.1:${port}/v1`,
+    GROKSCOPE_HOME: path.join(TMP_HOME, home),
+  };
+  try {
+    return await fn((args, extraEnv = {}) => runCli(args, { ...env, ...extraEnv }), m);
+  } finally {
+    await m.close();
+  }
+}
+
 // 26. X Search per-item cost (1.5.0): since 2026-09-21 xAI bills X Search at
 // $5/1k posts and $10/1k user profiles fetched, reported as
 // usage.server_side_tool_usage_details.x_posts_fetched / x_users_fetched.
@@ -692,20 +707,6 @@ await mock.close();
       fmt.xSearchCostUsd({ xPostsFetched: 1000, xUsersFetched: 1000 }) === 15,
   );
 
-  async function withMock(mockOpts, home, fn) {
-    const m = createMockServer(mockOpts);
-    const port = await m.listen();
-    const env = {
-      GROK_API_KEY: 'xai-test-key',
-      GROK_BASE_URL: `http://127.0.0.1:${port}/v1`,
-      GROKSCOPE_HOME: path.join(TMP_HOME, home),
-    };
-    try {
-      return await fn((args) => runCli(args, env));
-    } finally {
-      await m.close();
-    }
-  }
   const costLine = (stderr) => stderr.split(/\r?\n/).find((l) => / tokens/.test(l));
   const json = (stdout) => {
     try { return JSON.parse(stdout); } catch { return null; }
@@ -845,11 +846,51 @@ await mock.close();
       JSON.stringify(grok.REASONING_EFFORTS) === '["low","medium","high","xhigh"]',
     `${grok.DEFAULT_MODEL} ${JSON.stringify(grok.REASONING_EFFORTS)}`,
   );
+  const prevEnvModel = process.env.GROK_MODEL;
+  let resolvedOk = false;
+  try {
+    delete process.env.GROK_MODEL;
+    const unsetDefault = grok.resolvedModel();
+    process.env.GROK_MODEL = '   ';
+    const whitespaceDefault = grok.resolvedModel();
+    process.env.GROK_MODEL = 'grok-4.5';
+    const envFallback = grok.resolvedModel();
+    const emptyOverride = grok.resolvedModel('');
+    const explicitOverride = grok.resolvedModel('grok-4.6');
+    resolvedOk =
+      unsetDefault === 'grok-4.7' &&
+      whitespaceDefault === 'grok-4.7' &&
+      envFallback === 'grok-4.5' &&
+      emptyOverride === 'grok-4.5' &&
+      explicitOverride === 'grok-4.6';
+  } finally {
+    if (prevEnvModel === undefined) delete process.env.GROK_MODEL;
+    else process.env.GROK_MODEL = prevEnvModel;
+  }
+  check('resolvedModel -> override beats env beats default, empty and whitespace fall back', resolvedOk);
+
+  const encryptedParsed = grok.parseResponse({
+    output: [
+      {
+        type: 'reasoning',
+        id: 'rs_1',
+        status: 'completed',
+        encrypted_content: 'gAAAA_ciphertext',
+        summary: [{ type: 'summary_text', text: 'internal thought' }],
+      },
+      {
+        type: 'message',
+        role: 'assistant',
+        content: [{ type: 'output_text', text: 'Visible answer [[1]](https://x.com/a/status/2077275022283505664)' }],
+      },
+    ],
+  });
   check(
-    'resolvedModel -> override beats env beats default, empty falls back',
-    grok.resolvedModel() === 'grok-4.7' &&
-      grok.resolvedModel('grok-4.6') === 'grok-4.6' &&
-      grok.resolvedModel('') === 'grok-4.7',
+    'parseResponse -> ignores grok-4.7 reasoning/encrypted_content blocks',
+    encryptedParsed.content === 'Visible answer [[1]](https://x.com/a/status/2077275022283505664)' &&
+      !encryptedParsed.content.includes('internal thought') &&
+      !encryptedParsed.content.includes('gAAAA_ciphertext'),
+    encryptedParsed.content,
   );
 
   const pre16Key = createHash('sha256')
@@ -877,6 +918,13 @@ await mock.close();
         fmt.estimateCostUsd(m, 200_000, 1_000) === 0.812 &&
         fmt.estimateCostUsd(m, 250_000, 10_000) === 1.12,
     ) && fmt.estimateCostUsd('grok-9.9', 1000, 500) === undefined,
+  );
+  check(
+    'estimateCostUsd -> rejects non-finite or negative token counts',
+    fmt.estimateCostUsd('grok-4.7', -1, 100) === undefined &&
+      fmt.estimateCostUsd('grok-4.7', 100, -1) === undefined &&
+      fmt.estimateCostUsd('grok-4.7', Number.NaN, 100) === undefined &&
+      fmt.estimateCostUsd('grok-4.7', 100, Number.POSITIVE_INFINITY) === undefined,
   );
 
   // Help banner and option discovery.
@@ -909,21 +957,6 @@ await mock.close();
         !/Get a key at https:\/\/console\.x\.ai/.test(r.stderr),
       r.stderr,
     );
-  }
-
-  async function withMock(mockOpts, home, fn) {
-    const m = createMockServer(mockOpts);
-    const port = await m.listen();
-    const env = {
-      GROK_API_KEY: 'xai-test-key',
-      GROK_BASE_URL: `http://127.0.0.1:${port}/v1`,
-      GROKSCOPE_HOME: path.join(TMP_HOME, home),
-    };
-    try {
-      return await fn((args, extraEnv = {}) => runCli(args, { ...env, ...extraEnv }), m);
-    } finally {
-      await m.close();
-    }
   }
 
   // Worked example: --model grok-4.7 --reasoning low --json, cache isolation, history replay, fallback.
@@ -990,7 +1023,7 @@ await mock.close();
   await withMock({}, 'v16-pre16-cache-home', async (cli, m) => {
     const rSeed = await cli(['ask', 'pre16 compat probe', '--json']);
     const preHome = path.join(TMP_HOME, 'v16-pre16-cache-home', 'cache');
-    const [cacheFile] = (await import('node:fs')).readdirSync(preHome);
+    const [cacheFile] = readdirSync(preHome);
     const cachePath = path.join(preHome, cacheFile);
     const stored = JSON.parse(readFileSync(cachePath, 'utf8'));
     delete stored.meta.reasoningEffort;

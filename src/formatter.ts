@@ -183,7 +183,17 @@ export function estimateCostUsd(
   outputTokens?: number,
 ): number | undefined {
   const tier = MODEL_RATES[model];
-  if (!tier || inputTokens === undefined || outputTokens === undefined) return undefined;
+  if (
+    !tier ||
+    inputTokens === undefined ||
+    outputTokens === undefined ||
+    !Number.isFinite(inputTokens) ||
+    inputTokens < 0 ||
+    !Number.isFinite(outputTokens) ||
+    outputTokens < 0
+  ) {
+    return undefined;
+  }
   const [inRate, outRate] = inputTokens >= LONG_CONTEXT_THRESHOLD ? tier.long : tier.standard;
   return (inputTokens * inRate + outputTokens * outRate) / 1_000_000;
 }

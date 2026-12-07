@@ -51,7 +51,7 @@ pnpm11-ci-guard 0
 porter 1
 readalign 3
 rim-loadorder-agent 0
-rimbisect 0
+rimbisect 1
 rimpatch 0
 rimsave-xray 0
 roomtwin 1

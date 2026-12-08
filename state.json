@@ -55,6 +55,7 @@ rim-loadorder-agent 0
 rimbisect 1
 rimpatch 0
 rimsave-xray 0
+roomscale 0
 roomtwin 1
 runner-drift 0
 rust-symbol-audit 2
@@ -68,5 +69,4 @@ thedailyfable 0
 ts7-compat-guard 1
 unjxld 0
 uv-cache-warden 3
-vaseweld 6
 TOTALS 3 4

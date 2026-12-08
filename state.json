@@ -18,6 +18,7 @@ comfyui-node-safety-test-fixtures 0
 comfyui-vlm-gates 0
 comfyui-workflow-rescue 0
 cse-bridge 0
+delveforge 0
 diskstack 1
 doze 0
 dynamic-jobs-economy 0
@@ -68,5 +69,4 @@ ts7-compat-guard 1
 unjxld 0
 uv-cache-warden 3
 vaseweld 6
-whyhidden 0
 TOTALS 3 5

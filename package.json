@@ -45,10 +45,10 @@
     "url": "https://github.com/Booyaka101/grokscope/issues"
   },
   "dependencies": {
-    "commander": "^15.0.0"
+    "commander": "^15.1.0"
   },
   "devDependencies": {
-    "@types/node": "^26.1.1",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
   }
 }

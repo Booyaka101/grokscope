@@ -53,6 +53,7 @@ palschema-hub 4
 pmpt-eject 0
 pnpm11-ci-guard 0
 porter 1
+quackworks 0
 readalign 3
 rim-loadorder-agent 0
 rimbisect 1
@@ -69,5 +70,4 @@ shopify-upseller 0
 shoptill-pos 0
 studio-os 5
 thedailyfable 0
-ts7-compat-guard 1
 TOTALS 5 6

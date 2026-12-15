@@ -42,6 +42,7 @@ grooveclean 2
 hass-breakage-radar 76
 immich-moments 1
 immich-triage 0
+linepatch 0
 llm-judge-blind-spot 0
 manyhands 0
 mcp-app-debug 0
@@ -69,5 +70,4 @@ shoebox 1
 shopify-upseller 0
 shoptill-pos 0
 studio-os 5
-thedailyfable 0
 TOTALS 6 5

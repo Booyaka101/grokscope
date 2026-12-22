@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="GrokScope social preview">
+  <defs>
+    <pattern id="og-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.15" fill="#3d3b35"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="640" fill="#111110"/>
+  <rect width="1280" height="72" fill="#181816"/>
+  <line x1="0" y1="72.5" x2="1280" y2="72.5" stroke="#2c2b27" stroke-width="1.5"/>
+
+  <g transform="translate(36, 22) scale(1.75)" fill="none">
+    <rect x="0.75" y="0.75" width="14.5" height="14.5" rx="2" stroke="#efede8" stroke-width="1.25"/>
+    <rect x="3" y="3" width="5.5" height="5.5" rx="0.75" fill="#e06c47"/>
+    <line x1="10.25" y1="3.5" x2="13" y2="3.5" stroke="#efede8" stroke-width="1.25" stroke-linecap="square"/>
+    <line x1="10.25" y1="6.5" x2="13" y2="6.5" stroke="#efede8" stroke-width="1.25" stroke-linecap="square"/>
+    <line x1="3" y1="11.5" x2="13" y2="11.5" stroke="#efede8" stroke-width="1.25" stroke-linecap="square"/>
+  </g>
+  <text x="80" y="42" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="16" letter-spacing="1.6" fill="#9a968c">BOOYAKA101 / CLI / INTELLIGENCE</text>
+  <text x="1244" y="42" text-anchor="end" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="15" letter-spacing="0.6" fill="#6e6b63">github.com/Booyaka101/grokscope</text>
+
+  <rect x="760" y="73" width="520" height="430" fill="url(#og-dots)" opacity="0.75"/>
+  <line x1="760.5" y1="73" x2="760.5" y2="503" stroke="#2c2b27" stroke-width="1.5"/>
+
+  <rect x="44" y="206" width="6" height="168" fill="#e06c47"/>
+  <text x="76" y="268" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' font-size="72" font-weight="700" letter-spacing="-2" fill="#efede8">GrokScope</text>
+  <text x="76" y="318" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' font-size="24" fill="#9a968c">Real-time developer community</text><text x="76" y="352" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' font-size="24" fill="#9a968c">intelligence from X in your terminal,</text><text x="76" y="386" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' font-size="24" fill="#9a968c">cited to live posts.</text>
+
+  <g transform="translate(808, 200) scale(1.62)">
+    
+    <rect x="0" y="0" width="260" height="104" rx="4" fill="#181816" stroke="#2c2b27" stroke-width="1"/>
+    <line x1="0" y1="20" x2="260" y2="20" stroke="#2c2b27" stroke-width="1"/>
+    <rect x="10" y="7" width="6" height="6" rx="1" fill="#e06c47"/>
+    <rect x="20" y="7" width="6" height="6" rx="1" fill="#3d3b35"/>
+    <rect x="30" y="7" width="6" height="6" rx="1" fill="#3d3b35"/>
+    <text x="250" y="13" text-anchor="end" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="7.5" fill="#6e6b63">TTY / OSC-8</text>
+    <text x="12" y="38" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="9.5" fill="#e06c47" font-weight="700">$</text>
+    <text x="24" y="38" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="9" fill="#efede8">grokscope ask "bun vs node"</text>
+    <rect class="caret" x="172" y="30" width="5" height="10" fill="#e06c47"/>
+    <rect x="12" y="49" width="142" height="5" rx="1.5" fill="#3d3b35"/>
+    <rect class="cite-a" x="160" y="48" width="20" height="7" rx="1.5" fill="#2e1d17" stroke="#e06c47" stroke-width="0.8"/>
+    <rect x="12" y="60" width="174" height="5" rx="1.5" fill="#3d3b35"/>
+    <rect class="cite-b" x="192" y="59" width="20" height="7" rx="1.5" fill="#2e1d17" stroke="#e06c47" stroke-width="0.8"/>
+    <rect x="12" y="71" width="112" height="5" rx="1.5" fill="#2c2b27"/>
+    <line x1="12" y1="84" x2="248" y2="84" stroke="#2c2b27" stroke-width="1"/>
+    <rect x="12" y="90" width="5" height="6" fill="#4eb882"/>
+    <text x="22" y="96" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="8" fill="#9a968c">3 citations</text>
+    <text x="248" y="96" text-anchor="end" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="8" fill="#6e6b63">exact cost ticks</text>
+    
+  </g>
+
+  <rect x="0" y="503" width="1280" height="137" fill="#181816"/>
+  <line x1="0" y1="503.5" x2="1280" y2="503.5" stroke="#2c2b27" stroke-width="1.5"/>
+  <text x="30" y="556" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="14" letter-spacing="1.4" fill="#6e6b63">01 / ENGINE</text><text x="30" y="596" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="19.5" font-weight="600" fill="#efede8">Grok 4.7 + x_search</text><line x1="320.5" y1="504" x2="320.5" y2="640" stroke="#2c2b27" stroke-width="1.5"/><text x="350" y="556" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="14" letter-spacing="1.4" fill="#6e6b63">02 / MODES</text><text x="350" y="596" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="19.5" font-weight="600" fill="#efede8">ask · compare · watch</text><line x1="640.5" y1="504" x2="640.5" y2="640" stroke="#2c2b27" stroke-width="1.5"/><text x="670" y="556" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="14" letter-spacing="1.4" fill="#6e6b63">03 / OUTPUT</text><text x="670" y="596" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="19.5" font-weight="600" fill="#efede8">OSC-8 · JSON · MD</text><line x1="960.5" y1="504" x2="960.5" y2="640" stroke="#2c2b27" stroke-width="1.5"/><text x="990" y="556" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="14" letter-spacing="1.4" fill="#6e6b63">04 / BILLING</text><text x="990" y="596" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="19.5" font-weight="600" fill="#efede8">Exact Cost Ticks</text>
+</svg>

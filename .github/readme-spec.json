@@ -1,0 +1,51 @@
+{
+  "title": "GrokScope",
+  "repo_slug": "grokscope",
+  "category": "CLI / INTELLIGENCE",
+  "meta_right": "v1.6.0 · NODE 20+ · MIT",
+  "tagline": "Real-time developer community intelligence from X in your terminal, cited to live posts.",
+  "schematic": "cli",
+  "status": "ok",
+  "metrics": [
+    ["ENGINE", "Grok 4.7 + x_search"],
+    ["MODES", "ask · compare · watch"],
+    ["OUTPUT", "OSC-8 · JSON · MD"],
+    ["BILLING", "Exact Cost Ticks"]
+  ],
+  "buttons": [
+    { "label": "VIEW ON NPM", "primary": true },
+    { "label": "RELEASE v1.6.0", "primary": false },
+    { "label": "TRY DEMO FREE", "primary": false }
+  ],
+  "pipeline": [
+    { "title": "CLI Query", "lines": ["ask · compare · watch", "Handles & date window"] },
+    { "title": "xAI Responses", "lines": ["Grok 4.7 + x_search", "Agentic live search"], "accent": true },
+    { "title": "Cite & Bill", "lines": ["url_citation + recency", "Exact cost_in_usd_ticks"] },
+    { "title": "Render & Cache", "lines": ["OSC-8 · JSON · Markdown", "Hash cache + timeline"] }
+  ],
+  "telemetry_chart": {
+    "subtitle": "MOCK + LIVE API CONTRACT",
+    "rows": [
+      { "label": "Offline E2E Suite", "pct": 1.00, "value": "176 / 176 passing", "tone": "forest" },
+      { "label": "Grok 4.7 Context", "pct": 0.92, "value": "500k tokens · x_search", "tone": "accent" },
+      { "label": "Billing Accuracy", "pct": 1.00, "value": "Exact API cost ticks", "tone": "forest" },
+      { "label": "Cache Repeat Cost", "pct": 0.04, "value": "$0.00 · 0 API hits", "tone": "neutral" }
+    ]
+  },
+  "demo": {
+    "title": "grokscope · bash",
+    "lines": [
+      { "kind": "cmd", "text": "grokscope ask \"bun vs node in 2026\"" },
+      { "kind": "out", "text": "What developers are saying: Bun 1.3 drew praise for install speed [1];" },
+      { "kind": "out", "text": "Node maintainers countered with 22.x perf closing the gap [2]." },
+      { "kind": "accent", "text": "Community Verdict: Node leads prod stability; Bun wins local tooling." },
+      { "kind": "dim", "text": "  1. https://x.com/.../status/20761214...  (4d ago)" },
+      { "kind": "dim", "text": "  2. https://x.com/.../status/20743094...  (9d ago)" },
+      { "kind": "ok", "text": "1,600 tokens · $1.1240 billed · X Search 184 posts, 3 profiles (~$0.95)" }
+    ]
+  },
+  "telemetry": {
+    "github_release": true,
+    "npm": "grokscope"
+  }
+}

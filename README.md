@@ -5,6 +5,14 @@
 </picture>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/grokscope"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/btn-1-dark.svg"><img alt="View on npm" src=".github/assets/btn-1-light.svg" height="34"></picture></a>
+  &nbsp;
+  <a href="https://github.com/Booyaka101/grokscope/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/btn-2-dark.svg"><img alt="Latest release" src=".github/assets/btn-2-light.svg" height="34"></picture></a>
+  &nbsp;
+  <a href="#try-it-free"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/btn-3-dark.svg"><img alt="Try demo free" src=".github/assets/btn-3-light.svg" height="34"></picture></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/Booyaka101/grokscope/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Booyaka101/grokscope/ci.yml?branch=main&style=flat-square&labelColor=181816&color=1f6f4a"></a>
   <a href="https://www.npmjs.com/package/grokscope"><img alt="npm" src="https://img.shields.io/npm/v/grokscope?style=flat-square&labelColor=181816&color=c24d2c"></a>
   <a href="https://github.com/Booyaka101/grokscope/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Booyaka101/grokscope?style=flat-square&labelColor=181816&color=5c5a54"></a>
@@ -16,8 +24,8 @@
   <a href="#setup">Setup</a> &nbsp;&middot;&nbsp;
   <a href="#commands">Commands</a> &nbsp;&middot;&nbsp;
   <a href="#how-it-works">How It Works</a> &nbsp;&middot;&nbsp;
-  <a href="#reference-and-deep-dives">Reference</a> &nbsp;&middot;&nbsp;
-  <a href="#license">License</a>
+  <a href="#telemetry">Telemetry</a> &nbsp;&middot;&nbsp;
+  <a href="#reference-and-deep-dives">Reference</a>
 </p>
 
 Real-time developer community intelligence from X in your terminal. GrokScope is a Node.js CLI built on **Grok 4.7** (xAI's flagship reasoning model with a 500k context window and May 2026 knowledge cutoff) and its native **X search tool**: ask what developers are actually saying right now, with every claim cited back to real posts as clickable OSC-8 links and recency tags.
@@ -35,7 +43,19 @@ Real-time developer community intelligence from X in your terminal. GrokScope is
   </tr>
 </table>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg">
+  <img alt="" src=".github/assets/divider-light.svg" width="100%">
+</picture>
+
 ## Try It Free
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/demo-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/demo-light.svg">
+  <img alt="GrokScope live query terminal replay" src=".github/assets/demo-light.svg" width="100%">
+</picture>
 
 No API key, no credits, no network required:
 
@@ -84,15 +104,40 @@ npx grokscope demo --all    # ask + compare + trending
 | `grokscope cache [clear]` | Cache stats or prune with `--older-than <hours>` (free) | none |
 | `grokscope demo [which]` | Replay recorded runs (`ask` / `compare` / `trending` / `--all`, no key needed; honours `--json` / `--md`) | none |
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg">
+  <img alt="" src=".github/assets/divider-light.svg" width="100%">
+</picture>
+
 ## How It Works
 
-```mermaid
-flowchart LR
-    A["CLI Query"] --> B["POST /v1/responses (Grok 4.7 + x_search)"]
-    B --> C["Citations + cost_in_usd_ticks"]
-    C --> D["OSC-8 Terminal / JSON / Markdown"]
-    C --> E["Local Hash Cache + watch-history.jsonl"]
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/pipeline-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/pipeline-light.svg">
+  <img alt="GrokScope 4-stage query, citation, and caching pipeline" src=".github/assets/pipeline-light.svg" width="100%">
+</picture>
+
+```diff
+  Changes since 2026-07-16
+-   rust        sentiment: negative   momentum: stable
++   rust        sentiment: positive   momentum: rising
+    typescript  no change (mixed, stable)
 ```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg">
+  <img alt="" src=".github/assets/divider-light.svg" width="100%">
+</picture>
+
+## Telemetry
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/metrics-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/metrics-light.svg">
+  <img alt="GrokScope verification, context, and caching metrics" src=".github/assets/metrics-light.svg" width="100%">
+</picture>
 
 One POST to xAI's `/v1/responses` endpoint with the server-side `x_search` tool enabled ([docs](https://docs.x.ai/developers/tools/x-search)). Grok 4.7 runs the X searches agentically, reasons over the posts, and returns text with inline `url_citation` annotations, rendered as numbered clickable sources (OSC 8 works in Windows Terminal, iTerm2, WezTerm, Ghostty, and VS Code; piped output automatically falls back to plain text with raw URLs). No scraping, no X API keys. Transient failures (`429`/`5xx`) retry automatically with backoff, honoring `Retry-After`.
 

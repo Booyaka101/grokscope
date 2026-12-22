@@ -1,4 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="216" viewBox="0 0 960 216" role="img" aria-label="GrokScope: Real-time developer community intelligence from X in your terminal, cited to live posts.">
+  <style>
+    .mcell { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+    .status-dot { animation: dot-pulse 2.6s ease-in-out infinite; }
+    @keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes dot-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    
+        .caret { animation: caret-blink 1.1s steps(1, end) infinite; }
+        .cite-a { animation: cite-pulse 3.2s ease-in-out infinite; }
+        .cite-b { animation: cite-pulse 3.2s ease-in-out 0.6s infinite; }
+        @keyframes caret-blink { 50% { opacity: 0; } }
+        @keyframes cite-pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.45; }
+        }
+        
+    @media (prefers-reduced-motion: reduce) { .mcell, .status-dot, .playhead, .seg-active, .kerf-path, .anchor-dot, .caret, .cite-a, .cite-b, .scan-beam, .flag-cell, .frame-head, .dep-edge, .tab-bar { animation: none !important; opacity: 1 !important; transform: none !important; } }
+  </style>
   <defs>
     <clipPath id="card-clip">
       <rect x="0.5" y="0.5" width="959" height="215" rx="6"/>
@@ -10,12 +27,9 @@
 
   <g clip-path="url(#card-clip)">
     <rect x="0" y="0" width="960" height="216" fill="#111110"/>
-
-    <!-- Top Instrument Strip -->
     <rect x="0" y="0" width="960" height="38" fill="#181816"/>
     <line x1="0" y1="38.5" x2="960" y2="38.5" stroke="#2c2b27" stroke-width="1"/>
 
-    <!-- Official 16x16 Booyaka101 Emblem -->
     <g transform="translate(20, 11)" fill="none">
       <rect x="0.75" y="0.75" width="14.5" height="14.5" rx="2" stroke="#efede8" stroke-width="1.25"/>
       <rect x="3" y="3" width="5.5" height="5.5" rx="0.75" fill="#e06c47"/>
@@ -25,10 +39,9 @@
     </g>
 
     <text x="46" y="23" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10.5" letter-spacing="1.2" fill="#9a968c">BOOYAKA101 / CLI / INTELLIGENCE</text>
-    <rect x="773.4" y="16" width="6" height="6" rx="1" fill="#4eb882"/>
+    <rect class="status-dot" x="773.4" y="16" width="6" height="6" rx="1" fill="#4eb882"/>
     <text x="940" y="23" text-anchor="end" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10.5" letter-spacing="0.4" fill="#6e6b63">v1.6.0 · NODE 20+ · MIT</text>
 
-    <!-- Main Hero Stage -->
     <rect x="630" y="39" width="330" height="129" fill="url(#micro-dots)" opacity="0.7"/>
     <line x1="630.5" y1="39" x2="630.5" y2="168" stroke="#2c2b27" stroke-width="1"/>
 
@@ -46,10 +59,11 @@
     <text x="250" y="13" text-anchor="end" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="7.5" fill="#6e6b63">TTY / OSC-8</text>
     <text x="12" y="38" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="9.5" fill="#e06c47" font-weight="700">$</text>
     <text x="24" y="38" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="9" fill="#efede8">grokscope ask "bun vs node"</text>
+    <rect class="caret" x="172" y="30" width="5" height="10" fill="#e06c47"/>
     <rect x="12" y="49" width="142" height="5" rx="1.5" fill="#3d3b35"/>
-    <rect x="160" y="48" width="20" height="7" rx="1.5" fill="#2e1d17" stroke="#e06c47" stroke-width="0.8"/>
+    <rect class="cite-a" x="160" y="48" width="20" height="7" rx="1.5" fill="#2e1d17" stroke="#e06c47" stroke-width="0.8"/>
     <rect x="12" y="60" width="174" height="5" rx="1.5" fill="#3d3b35"/>
-    <rect x="192" y="59" width="20" height="7" rx="1.5" fill="#2e1d17" stroke="#e06c47" stroke-width="0.8"/>
+    <rect class="cite-b" x="192" y="59" width="20" height="7" rx="1.5" fill="#2e1d17" stroke="#e06c47" stroke-width="0.8"/>
     <rect x="12" y="71" width="112" height="5" rx="1.5" fill="#2c2b27"/>
     <line x1="12" y1="84" x2="248" y2="84" stroke="#2c2b27" stroke-width="1"/>
     <rect x="12" y="90" width="5" height="6" fill="#4eb882"/>
@@ -58,10 +72,9 @@
     
     </g>
 
-    <!-- Inline Hairline Metric Ledger -->
     <rect x="0" y="168" width="960" height="48" fill="#181816"/>
     <line x1="0" y1="168.5" x2="960" y2="168.5" stroke="#2c2b27" stroke-width="1"/>
-    <text x="20" y="187" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="9.5" letter-spacing="1" fill="#6e6b63">01 / ENGINE</text><text x="20" y="205" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="12.5" font-weight="600" fill="#efede8">Grok 4.7 + x_search</text><line x1="240.5" y1="169" x2="240.5" y2="215" stroke="#2c2b27" stroke-width="1"/><text x="260" y="187" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="9.5" letter-spacing="1" fill="#6e6b63">02 / MODES</text><text x="260" y="205" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="12.5" font-weight="600" fill="#efede8">ask · compare · watch</text><line x1="480.5" y1="169" x2="480.5" y2="215" stroke="#2c2b27" stroke-width="1"/><text x="500" y="187" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="9.5" letter-spacing="1" fill="#6e6b63">03 / OUTPUT</text><text x="500" y="205" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="12.5" font-weight="600" fill="#efede8">OSC-8 · JSON · MD</text><line x1="720.5" y1="169" x2="720.5" y2="215" stroke="#2c2b27" stroke-width="1"/><text x="740" y="187" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="9.5" letter-spacing="1" fill="#6e6b63">04 / BILLING</text><text x="740" y="205" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="12.5" font-weight="600" fill="#efede8">Exact Cost Ticks</text>
+    <g class="mcell" style="animation-delay:0.05s"><text x="20" y="187" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="9.5" letter-spacing="1" fill="#6e6b63">01 / ENGINE</text><text x="20" y="205" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="12.5" font-weight="600" fill="#efede8">Grok 4.7 + x_search</text></g><line x1="240.5" y1="169" x2="240.5" y2="215" stroke="#2c2b27" stroke-width="1"/><g class="mcell" style="animation-delay:0.11s"><text x="260" y="187" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="9.5" letter-spacing="1" fill="#6e6b63">02 / MODES</text><text x="260" y="205" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="12.5" font-weight="600" fill="#efede8">ask · compare · watch</text></g><line x1="480.5" y1="169" x2="480.5" y2="215" stroke="#2c2b27" stroke-width="1"/><g class="mcell" style="animation-delay:0.17s"><text x="500" y="187" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="9.5" letter-spacing="1" fill="#6e6b63">03 / OUTPUT</text><text x="500" y="205" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="12.5" font-weight="600" fill="#efede8">OSC-8 · JSON · MD</text></g><line x1="720.5" y1="169" x2="720.5" y2="215" stroke="#2c2b27" stroke-width="1"/><g class="mcell" style="animation-delay:0.23s"><text x="740" y="187" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="9.5" letter-spacing="1" fill="#6e6b63">04 / BILLING</text><text x="740" y="205" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="12.5" font-weight="600" fill="#efede8">Exact Cost Ticks</text></g>
   </g>
 
   <rect x="0.5" y="0.5" width="959" height="215" rx="6" fill="none" stroke="#2c2b27" stroke-width="1"/>

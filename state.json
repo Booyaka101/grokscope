@@ -20,6 +20,7 @@ comfyui-node-safety-test-fixtures 0
 comfyui-vlm-gates 0
 comfyui-workflow-rescue 0
 cse-bridge 0
+cutloom 0
 delveforge 0
 diskstack 1
 doze 0
@@ -70,4 +71,4 @@ scanverdict 0
 shoebox 1
 shopify-upseller 0
 shoptill-pos 0
-TOTALS 3 7
+TOTALS 3 8

@@ -42,7 +42,7 @@ ghas-free-pack 0
 grok-loop-kit 0
 grokscope 1
 grooveclean 2
-hass-breakage-radar 77
+hass-breakage-radar 78
 immich-moments 1
 immich-triage 0
 linepatch 0
@@ -71,4 +71,4 @@ rust-symbol-audit-demo 0
 scanverdict 0
 shoebox 1
 shopify-upseller 0
-TOTALS 3 5
+TOTALS 3 4

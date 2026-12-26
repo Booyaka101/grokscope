@@ -1,17 +1,22 @@
 name: Release
 
-# Publishes grokscope to npm with provenance when a v* tag is pushed.
+# Publishes grokscope to npm via OIDC Trusted Publishing when a v* tag is
+# pushed (or on workflow_dispatch with an optional existing tag).
 #
-# id-token: write is what makes --provenance work. npm rejects the flag without
-# it, and the permission is never granted by default.
+# No NPM_TOKEN or NODE_AUTH_TOKEN is used: setting a token alongside
+# id-token: write makes npm prefer the token and skip OIDC exchange.
 #
-# Needs an NPM_TOKEN secret (automation token). Without one the build and tests
-# still run as release validation and the publish step skips cleanly, so a tag
-# push never red-Xs just because CI cannot do the interactive 2FA.
+# npmjs.com Trusted Publisher registration must match:
+#   Booyaka101 / grokscope / release.yml
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing git tag to publish (e.g. v1.6.1). Leave empty to use the selected ref.
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -24,24 +29,30 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
-          cache: npm
+
+      # Trusted publishing requires npm >= 11.5.1 and Node >= 22.14.0.
+      # Node 22 still bundles npm 10, so upgrade npm before publishing.
+      - name: Meet the trusted-publishing version floor
+        run: |
+          set -euo pipefail
+          npm install -g npm@^11.5.1
+          node --version
+          npm --version
+
+      # No dependency cache in the publish job to prevent shared cache poisoning.
       - run: npm ci
       - run: npm run build
       - run: npm test
 
       - name: Publish to npm with provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           set -euo pipefail
-          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
-            echo "No NPM_TOKEN configured. Build and tests passed; publish by hand." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
           VERSION=$(node -p "require('./package.json').version")
           if npm view "grokscope@$VERSION" version >/dev/null 2>&1; then
             echo "grokscope@$VERSION is already on the registry, nothing to do." >> "$GITHUB_STEP_SUMMARY"

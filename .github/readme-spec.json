@@ -2,7 +2,7 @@
   "title": "GrokScope",
   "repo_slug": "grokscope",
   "category": "CLI / INTELLIGENCE",
-  "meta_right": "v1.6.0 · NODE 20+ · MIT",
+  "meta_right": "v1.6.1 · NODE 22+ · MIT",
   "tagline": "Real-time developer community intelligence from X in your terminal, cited to live posts.",
   "schematic": "cli",
   "status": "ok",
@@ -14,7 +14,7 @@
   ],
   "buttons": [
     { "label": "VIEW ON NPM", "primary": true },
-    { "label": "RELEASE v1.6.0", "primary": false },
+    { "label": "RELEASE v1.6.1", "primary": false },
     { "label": "TRY DEMO FREE", "primary": false }
   ],
   "pipeline": [

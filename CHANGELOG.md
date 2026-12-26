@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.1 - 2026-12-26
+
+- **Dependencies:** updated `commander` (`15.0.0 -> 15.1.0`), `@types/node` (`26.6.6 -> 26.6.12`), and `typescript` (`7.0.2 -> 7.1.2`) (`#24`, `#26`, `#27`).
+- **Docs & metadata:** added the animated Booyaka Instrument README kit and telemetry workflow (`#28`); fixed stale `NODE 20+` and `v1.6.0` labels in `.github/readme-spec.json` to match `engines.node >= 22` and `v1.6.1`.
+- **Version sync:** bumped hardcoded `VERSION` in `src/cli.ts` along with `package.json` and `package-lock.json` to `1.6.1`.
+
 ## 1.6.0 - 2026-12-06
 
 ### Grok 4.7 default, `--model` and `--reasoning` controls, tiered fallback pricing

@@ -40,7 +40,7 @@
 
     <text x="46" y="23" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10.5" letter-spacing="1.2" fill="#9a968c">BOOYAKA101 / CLI / INTELLIGENCE</text>
     <rect class="status-dot" x="773.4" y="16" width="6" height="6" rx="1" fill="#4eb882"/>
-    <text x="940" y="23" text-anchor="end" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10.5" letter-spacing="0.4" fill="#6e6b63">v1.6.0 · NODE 20+ · MIT</text>
+    <text x="940" y="23" text-anchor="end" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10.5" letter-spacing="0.4" fill="#6e6b63">v1.6.1 · NODE 22+ · MIT</text>
 
     <rect x="630" y="39" width="330" height="129" fill="url(#micro-dots)" opacity="0.7"/>
     <line x1="630.5" y1="39" x2="630.5" y2="168" stroke="#2c2b27" stroke-width="1"/>
@@ -59,7 +59,7 @@
     <text x="250" y="13" text-anchor="end" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="7.5" fill="#6e6b63">TTY / OSC-8</text>
     <text x="12" y="38" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="9.5" fill="#e06c47" font-weight="700">$</text>
     <text x="24" y="38" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="9" fill="#efede8">grokscope ask "bun vs node"</text>
-    <rect class="caret" x="172" y="30" width="5" height="10" fill="#e06c47"/>
+    <rect class="caret" x="176.5" y="30" width="5" height="10" fill="#e06c47"/>
     <rect x="12" y="49" width="142" height="5" rx="1.5" fill="#3d3b35"/>
     <rect class="cite-a" x="160" y="48" width="20" height="7" rx="1.5" fill="#2e1d17" stroke="#e06c47" stroke-width="0.8"/>
     <rect x="12" y="60" width="174" height="5" rx="1.5" fill="#3d3b35"/>

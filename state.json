@@ -9,7 +9,7 @@ agent-plugins-conformance-kit 2
 agentscript-nvim 2
 amspaint 0
 booyaka101.github.io 0
-breakdig 0
+breakdig 1
 caps-brief 0
 cargo-witness 0
 chronoscast 0
@@ -70,4 +70,4 @@ rust-symbol-audit 2
 rust-symbol-audit-demo 0
 scanverdict 0
 shoebox 1
-TOTALS 3 4
+TOTALS 3 5

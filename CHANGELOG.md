@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.2 - 2026-12-30
+
+- **Security:** stopped printing API key prefixes/suffixes in `grokscope doctor` output (now prints `API key: set`), parsed stdout URLs with `new URL(...)` in `test/e2e.mjs`, escaped quotes/apostrophes and restricted `href` schemes to `http:`/`https:` in `marketing/render-shot.mjs`, and stopped parsing malformed OSC 8 sequences missing their terminator.
+- **Version sync:** bumped `VERSION` in `src/cli.ts`, `package.json`, and `package-lock.json` to `1.6.2`.
+
 ## 1.6.1 - 2026-12-26
 
 - **Dependencies:** updated `commander` (`15.0.0 -> 15.1.0`), `@types/node` (`26.6.6 -> 26.6.12`), and `typescript` (`7.0.2 -> 7.1.2`) (`#24`, `#26`, `#27`).

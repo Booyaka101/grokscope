@@ -643,8 +643,7 @@ program
       console.log('     (bash/zsh):    export GROK_API_KEY=xai-...');
       process.exit(1);
     }
-    const masked = `${key.slice(0, 6)}…${key.slice(-4)}`;
-    rows.push([true, `API key: set (${masked})`]);
+    rows.push([true, 'API key: set']);
 
     const health = await checkApi(key);
     if (!health.reachable) {

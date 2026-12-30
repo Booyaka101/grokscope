@@ -154,7 +154,19 @@ const env = { GROK_API_KEY: 'xai-test-key', GROK_BASE_URL: `http://127.0.0.1:${p
   const bad = await runCli(['doctor'], { ...env, GROK_API_KEY: 'bad-key' });
   check('doctor -> invalid key exits 1 with FAIL', bad.code === 1 && /FAIL {2}key valid: no/.test(bad.stdout), bad.stdout);
   const noKey = await runCli(['doctor'], {});
-  check('doctor -> missing key guides to console.x.ai', noKey.code === 1 && noKey.stdout.includes('https://console.x.ai'), noKey.stdout);
+  const noKeyUrls = noKey.stdout.match(/https?:\/\/[^\s)]+/g) ?? [];
+  check(
+    'doctor -> missing key guides to console.x.ai',
+    noKey.code === 1 &&
+      noKeyUrls.some((u) => {
+        try {
+          return new URL(u).origin === 'https://console.x.ai';
+        } catch {
+          return false;
+        }
+      }),
+    noKey.stdout,
+  );
 }
 
 // 9b. a 403 is a permission/credit problem, NOT a wrong key — doctor must say so

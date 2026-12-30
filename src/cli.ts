@@ -37,7 +37,7 @@ import { runDemo, DEMO_NAMES, type DemoName } from './demo.js';
 import * as cache from './cache.js';
 import * as watch from './watch.js';
 
-const VERSION = '1.6.1';
+const VERSION = '1.6.2';
 // A new xAI team starts with zero credits and 403s on every call, so getting a
 // key is only half the setup — say so here rather than letting the first call fail.
 const GET_KEY_MSG =
@@ -643,8 +643,7 @@ program
       console.log('     (bash/zsh):    export GROK_API_KEY=xai-...');
       process.exit(1);
     }
-    const masked = `${key.slice(0, 6)}…${key.slice(-4)}`;
-    rows.push([true, `API key: set (${masked})`]);
+    rows.push([true, 'API key: set']);
 
     const health = await checkApi(key);
     if (!health.reachable) {

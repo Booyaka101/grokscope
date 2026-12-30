@@ -41,7 +41,13 @@ if (maxLines) {
   }
 }
 
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = (s) =>
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
 /** ANSI + OSC 8 -> HTML spans. Mirrors the SGR codes formatter.ts emits. */
 function ansiToHtml(input) {
@@ -53,11 +59,13 @@ function ansiToHtml(input) {
     // OSC 8 hyperlink: ESC ]8;;URL ESC \ label ESC ]8;; ESC \
     if (input.startsWith('\x1b]8;;', i)) {
       const urlEnd = input.indexOf('\x1b\\', i);
+      if (urlEnd === -1) break;
       const url = input.slice(i + 5, urlEnd);
       const rest = input.indexOf('\x1b]8;;\x1b\\', urlEnd);
       const label = input.slice(urlEnd + 2, rest === -1 ? undefined : rest);
       if (!url) { i = urlEnd + 2; continue; }
-      out += `<a href="${esc(url)}">${esc(label.replace(/\x1b\[[0-9;]*m/g, ''))}</a>`;
+      const safeUrl = /^https?:\/\//i.test(url) ? esc(url) : '#';
+      out += `<a href="${safeUrl}">${esc(label.replace(/\x1b\[[0-9;]*m/g, ''))}</a>`;
       // Terminator is ESC ] 8 ; ; ESC \  == 7 chars; advancing 6 leaks a stray "\".
       i = (rest === -1 ? urlEnd : rest) + 7;
       continue;

@@ -59,6 +59,7 @@ function ansiToHtml(input) {
     // OSC 8 hyperlink: ESC ]8;;URL ESC \ label ESC ]8;; ESC \
     if (input.startsWith('\x1b]8;;', i)) {
       const urlEnd = input.indexOf('\x1b\\', i);
+      if (urlEnd === -1) break;
       const url = input.slice(i + 5, urlEnd);
       const rest = input.indexOf('\x1b]8;;\x1b\\', urlEnd);
       const label = input.slice(urlEnd + 2, rest === -1 ? undefined : rest);

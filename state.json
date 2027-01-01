@@ -44,7 +44,7 @@ grok-loop-kit 0
 grokscope 1
 grooveclean 2
 hass-breakage-radar 79
-immich-moments 1
+immich-moments 2
 immich-triage 1
 linepatch 0
 llm-judge-blind-spot 0
@@ -70,4 +70,4 @@ runner-drift 0
 rust-symbol-audit 2
 rust-symbol-audit-demo 0
 scanverdict 0
-TOTALS 1 4
+TOTALS 1 5

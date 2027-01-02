@@ -2,8 +2,8 @@
  * Build a real screenshot from a cached grokscope --json result.
  *
  * Renders the cached result through the SHIPPED formatter with ansi=true, so the
- * image shows exactly what a real TTY shows — same headers, same clickable
- * citations, same recency tags — then converts that ANSI to HTML. Nothing here
+ * image shows exactly what a real TTY shows (same headers, same clickable
+ * citations, same recency tags), then converts that ANSI to HTML. Nothing here
  * invents content: every character comes from a real API response.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -23,7 +23,7 @@ const result = {
 
 let ansi = renderResult(result, true);
 
-// The real answer runs ~60 lines — far too tall for a usable image. Keep the
+// The real answer runs ~60 lines, far too tall for a usable image. Keep the
 // opening summary and the full Sources block (the part that proves the tool
 // cites real posts), and mark the elision honestly.
 if (maxLines) {
@@ -35,7 +35,7 @@ if (maxLines) {
     ansi = [
       ...all.slice(0, maxLines),
       '',
-      `\x1b[2m  … ${srcIdx - maxLines} more lines …\x1b[22m`,
+      `\x1b[2m  ... ${srcIdx - maxLines} more lines ...\x1b[22m`,
       ...all.slice(srcIdx),
     ].join('\n');
   }
@@ -91,30 +91,212 @@ const usage = d.usage;
 const costLine = `${usage.totalTokens.toLocaleString()} tokens · ~$${usage.estimatedCostUsd.toFixed(4)}`;
 
 const html = `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { width:1200px; background:linear-gradient(135deg,#1d9bf0 0%,#0a4d7a 100%); display:flex; align-items:center; justify-content:center; padding:32px 0; font-family:"Cascadia Code",Consolas,monospace; }
-  .win { width:1120px; background:#0f1419; border-radius:12px; box-shadow:0 24px 80px rgba(0,0,0,.5); overflow:hidden; }
-  .bar { background:#1c2733; padding:10px 14px; display:flex; gap:8px; align-items:center; }
-  .dot { width:12px; height:12px; border-radius:50%; }
-  .r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
-  .title { color:#8b98a5; font-size:13px; margin-left:12px; }
-  .body { padding:20px 24px 22px; color:#e7e9ea; font-size:13.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word; }
-  .prompt { color:#7ee787; }
-  .b { font-weight:bold; color:#fff; }
-  .d { color:#8b949e; }
-  .u { text-decoration:underline; }
-  .c { color:#58a6ff; }
-  a { color:#58a6ff; text-decoration:underline; }
-  .cost { color:#8b949e; margin-top:10px; }
-</style></head>
-<body><div class="win">
-  <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">grokscope — Windows Terminal</span></div>
-  <div class="body"><span class="prompt">❯</span> ${esc(cmdLine)}
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f8f8f9;
+    --surface: #ffffff;
+    --surface-2: #ffffff;
+    --surface-subtle: #f1f1f3;
+    --border: rgba(15, 15, 20, 0.08);
+    --border-strong: rgba(15, 15, 20, 0.16);
+    --ink: #111113;
+    --ink-2: #52525b;
+    --ink-3: #71717a;
+    --accent: #d94e2a;
+    --accent-soft: rgba(217, 78, 42, 0.10);
+    --forest: #15803d;
+    --forest-soft: rgba(21, 128, 61, 0.10);
+    --forest-ink: #14532d;
+    --steel: #0369a1;
+    --dot-grid: rgba(15, 15, 20, 0.06);
+    --shadow-sm: 0 1px 2px rgba(15, 15, 20, 0.05);
+    --shadow-md: 0 10px 28px rgba(15, 15, 20, 0.10);
+    --radius-sm: 6px;
+    --radius: 10px;
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    accent-color: var(--accent);
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0c0c0d;
+    --surface: #131315;
+    --surface-2: #1a1a1d;
+    --surface-subtle: #1f1f23;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --ink: #f4f4f6;
+    --ink-2: #a1a1aa;
+    --ink-3: #7c7c86;
+    --accent: #f06a43;
+    --accent-soft: rgba(240, 106, 67, 0.14);
+    --forest: #34d399;
+    --forest-soft: rgba(52, 211, 153, 0.13);
+    --forest-ink: #a7f3d0;
+    --steel: #60a5fa;
+    --dot-grid: rgba(255, 255, 255, 0.06);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+    --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.50);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1200px;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+    background-size: 18px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 40px;
+    font-family: var(--font-mono);
+    -webkit-font-smoothing: antialiased;
+  }
+  .win {
+    width: 1120px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .bar {
+    height: 44px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .bar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-mark {
+    display: block;
+    width: 16px;
+    height: 16px;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .title {
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .title-sep {
+    color: var(--border-strong);
+    font-size: 12px;
+  }
+  .title-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+  .bar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .chip-ok {
+    background: var(--forest-soft);
+    border-color: transparent;
+    color: var(--forest-ink);
+  }
+  .chip-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--forest);
+  }
+  .body {
+    padding: 22px 26px 20px;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13.5px;
+    line-height: 1.56;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .prompt { color: var(--accent); font-weight: 700; }
+  .b { font-weight: 700; color: var(--ink); }
+  .d { color: var(--ink-3); }
+  .u { text-decoration: underline; text-underline-offset: 2px; }
+  .c { color: var(--steel); }
+  a { color: var(--steel); text-decoration: underline; text-underline-offset: 2px; }
+  .foot {
+    height: 36px;
+    padding: 0 26px;
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .cost { color: var(--ink-2); font-weight: 600; }
+  .foot-right { letter-spacing: 0.06em; text-transform: uppercase; font-size: 10px; }
+</style>
+</head>
+<body>
+  <div class="win">
+    <div class="bar">
+      <div class="bar-left">
+        <svg class="brand-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="0.75" y="0.75" width="14.5" height="14.5" rx="2" stroke="currentColor" stroke-width="1.25"/>
+          <rect x="3" y="3" width="5.5" height="5.5" rx="0.75" fill="var(--accent)"/>
+          <line x1="10.25" y1="3.5" x2="13" y2="3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/>
+          <line x1="10.25" y1="6.5" x2="13" y2="6.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/>
+          <line x1="3" y1="11.5" x2="13" y2="11.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/>
+        </svg>
+        <span class="title">grokscope</span>
+        <span class="title-sep">/</span>
+        <span class="title-sub">Windows Terminal</span>
+      </div>
+      <div class="bar-right">
+        <span class="chip chip-ok"><span class="chip-dot"></span>OSC-8</span>
+        <span class="chip">TTY</span>
+      </div>
+    </div>
+    <div class="body"><span class="prompt">❯</span> ${esc(cmdLine)}
 
-${body}
-<span class="cost">${costLine}</span></div>
-</div></body></html>`;
+${body}</div>
+    <div class="foot">
+      <span class="cost">${costLine}</span>
+      <span class="foot-right">Booyaka101 · Live X Search</span>
+    </div>
+  </div>
+</body>
+</html>`;
 
 writeFileSync(outPath, html);
 console.log(`wrote ${outPath} (${html.length} bytes)`);

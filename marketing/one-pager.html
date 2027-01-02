@@ -1,64 +1,604 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<title>GrokScope — one-pager</title>
+<title>GrokScope: one-pager</title>
 <style>
-  @page { size: Letter; margin: 0; }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    color-scheme: light;
+
+    /* Surfaces & Ink - Pure Paper Light (Booyaka v3) */
+    --bg: #f8f8f9;
+    --surface: #ffffff;
+    --surface-2: #ffffff;
+    --surface-subtle: #f1f1f3;
+    --surface-hover: #e8e8ec;
+    --border: rgba(15, 15, 20, 0.08);
+    --border-strong: rgba(15, 15, 20, 0.16);
+    --ink: #111113;
+    --ink-2: #52525b;
+    --ink-3: #71717a;
+
+    /* Brand Accent - Signal Terracotta */
+    --accent: #d94e2a;
+    --accent-hover: #c2411f;
+    --accent-soft: rgba(217, 78, 42, 0.10);
+    --accent-ink: #9f3216;
+    --on-accent: #ffffff;
+
+    /* Translucent Semantic Tokens (Light) */
+    --forest: #15803d;
+    --forest-soft: rgba(21, 128, 61, 0.10);
+    --forest-ink: #14532d;
+    --ochre: #b45309;
+    --ochre-soft: rgba(180, 83, 9, 0.11);
+    --ochre-ink: #78350f;
+    --crimson: #dc2626;
+    --crimson-soft: rgba(220, 38, 38, 0.10);
+    --crimson-ink: #991b1b;
+    --steel: #0369a1;
+    --steel-soft: rgba(3, 105, 161, 0.10);
+    --steel-ink: #0c4a6e;
+
+    /* Crisp Obsidian Terminal Tokens */
+    --term-bg: #0c0c0d;
+    --term-surface: #131315;
+    --term-bar: #1a1a1d;
+    --term-border: rgba(255, 255, 255, 0.10);
+    --term-ink: #f4f4f6;
+    --term-ink-2: #a1a1aa;
+    --term-ink-3: #7c7c86;
+    --term-accent: #f06a43;
+    --term-forest: #34d399;
+    --term-ochre: #fbbf24;
+    --term-steel: #60a5fa;
+
+    /* Elevation & Geometry */
+    --shadow-sm: 0 1px 2px rgba(15, 15, 20, 0.05);
+    --shadow-md: 0 10px 28px rgba(15, 15, 20, 0.10);
+    --radius-sm: 6px;
+    --radius: 10px;
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    accent-color: var(--accent);
+  }
+
+  @page {
+    size: Letter;
+    margin: 0;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html,
   body {
-    font-family: "Segoe UI", -apple-system, sans-serif;
-    color: #1a1a2e; width: 8.5in; height: 11in; padding: 0.55in 0.6in;
-    background: #fff;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
-  .head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 3px solid #1d9bf0; padding-bottom: 10px; }
-  h1 { font-size: 30px; letter-spacing: -0.5px; }
-  h1 .scope { color: #1d9bf0; }
-  .tag { font-size: 13px; color: #536471; font-weight: 600; }
-  .lede { font-size: 13.5px; line-height: 1.45; margin: 12px 0 14px; color: #0f1419; }
-  .lede b { color: #1d9bf0; }
-  .cols { display: flex; gap: 18px; }
-  .col { flex: 1; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #1d9bf0; margin: 10px 0 6px; }
+
+  body {
+    display: flex;
+    justify-content: center;
+  }
+
+  .sheet {
+    position: relative;
+    width: 8.5in;
+    height: 11in;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+
+  @media print {
+    html,
+    body {
+      background: #ffffff;
+      display: block;
+    }
+    .sheet {
+      box-shadow: none;
+    }
+  }
+
+  /* 46px Top Instrument Bar */
+  .topbar {
+    height: 46px;
+    padding: 0 0.55in;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-mark {
+    display: block;
+    width: 16px;
+    height: 16px;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+
+  .brand-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px;
+    border-radius: var(--radius-sm);
+    background: var(--forest-soft);
+    color: var(--forest-ink);
+    font-size: 9.5px;
+    letter-spacing: 0.03em;
+  }
+
+  .status-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--forest);
+  }
+
+  /* Hairline Metric Ledger */
+  .metric-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .metric-cell {
+    padding: 9px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .metric-cell:first-child {
+    padding-left: 0.55in;
+  }
+
+  .metric-cell:last-child {
+    padding-right: 0.55in;
+  }
+
+  .metric-cell + .metric-cell {
+    border-left: 1px solid var(--border);
+  }
+
+  .metric-k {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .metric-v {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* Main Printable Body */
+  .content {
+    flex: 1;
+    min-height: 0;
+    padding: 0.22in 0.55in 0.14in;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-left: 3px solid var(--accent);
+    padding-left: 14px;
+  }
+
+  h1 {
+    font-size: 29px;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--ink);
+  }
+
+  h1 .scope {
+    color: var(--accent);
+  }
+
+  .tag {
+    font-size: 12px;
+    color: var(--ink-2);
+    font-weight: 500;
+    margin-top: 4px;
+  }
+
+  .hero-badge {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    border: 1px solid rgba(217, 78, 42, 0.22);
+    white-space: nowrap;
+  }
+
+  .lede {
+    font-size: 12px;
+    line-height: 1.46;
+    color: var(--ink-2);
+  }
+
+  .lede b {
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  /* Embedded Crisp Obsidian Terminal Window */
+  .term-card {
+    background: var(--term-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .term-bar {
+    height: 30px;
+    padding: 0 12px;
+    background: var(--term-bar);
+    border-bottom: 1px solid var(--term-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--term-ink-3);
+  }
+
+  .term-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .term-mark {
+    width: 12px;
+    height: 12px;
+    color: var(--term-ink);
+  }
+
+  .term-bar-title {
+    color: var(--term-ink-2);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .term-bar-meta {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
   .term {
-    background: #0f1419; color: #e7e9ea; border-radius: 8px; padding: 12px 14px;
-    font-family: "Cascadia Code", Consolas, monospace; font-size: 9.3px; line-height: 1.5;
-    white-space: pre-wrap; margin-bottom: 10px;
+    padding: 10px 14px;
+    color: var(--term-ink);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 8.95px;
+    line-height: 1.45;
+    white-space: pre-wrap;
   }
-  .term .p { color: #7ee787; }
-  .term .h { color: #79c0ff; font-weight: bold; }
-  .term .c { color: #1d9bf0; }
-  .term .d { color: #8b949e; }
-  .term .v { color: #ffa657; font-weight: bold; }
-  ul { list-style: none; font-size: 12px; line-height: 1.55; }
-  ul li { padding-left: 16px; position: relative; margin-bottom: 5px; }
-  ul li::before { content: "▸"; color: #1d9bf0; position: absolute; left: 0; }
-  .steps { font-size: 12px; line-height: 1.6; counter-reset: s; }
-  .steps div { counter-increment: s; padding-left: 24px; position: relative; margin-bottom: 4px; }
+
+  .term .p { color: var(--term-accent); font-weight: 700; }
+  .term .h { color: var(--term-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+  .term .c { color: var(--term-steel); }
+  .term .d { color: var(--term-ink-3); }
+  .term .v { color: var(--term-ochre); font-weight: 600; }
+
+  .term-foot {
+    padding: 6px 15px;
+    background: var(--term-surface);
+    border-top: 1px solid var(--term-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 9px;
+    color: var(--term-ink-3);
+  }
+
+  .term-foot .ok {
+    color: var(--term-forest);
+    font-weight: 600;
+  }
+
+  /* Two-Column Section Layout */
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 6px;
+  }
+
+  .sec-title {
+    font-family: var(--font-mono);
+    font-size: 9.8px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .sec-num {
+    color: var(--accent);
+  }
+
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  ul {
+    list-style: none;
+    font-size: 10.9px;
+    line-height: 1.44;
+    color: var(--ink-2);
+  }
+
+  ul li {
+    padding-left: 12px;
+    position: relative;
+    margin-bottom: 5.5px;
+  }
+
+  ul li:last-child {
+    margin-bottom: 0;
+  }
+
+  ul li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6.5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 1px;
+    background: var(--accent);
+  }
+
+  ul li b {
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 10.8px;
+    line-height: 1.42;
+    color: var(--ink-2);
+    counter-reset: s;
+  }
+
+  .steps div {
+    counter-increment: s;
+    padding-left: 26px;
+    position: relative;
+  }
+
   .steps div::before {
-    content: counter(s); position: absolute; left: 0; top: 1px;
-    background: #1d9bf0; color: #fff; width: 16px; height: 16px; border-radius: 50%;
-    font-size: 10px; font-weight: 700; text-align: center; line-height: 16px;
+    content: counter(s);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    border: 1px solid rgba(217, 78, 42, 0.28);
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 16px;
   }
-  code { font-family: Consolas, monospace; background: #eff3f4; padding: 1px 5px; border-radius: 4px; font-size: 11px; }
-  .foot { position: absolute; bottom: 0.45in; left: 0.6in; right: 0.6in; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #cfd9de; padding-top: 8px; font-size: 11px; color: #536471; }
-  .price { font-size: 15px; font-weight: 800; color: #0f1419; }
-  .price small { font-weight: 600; color: #536471; font-size: 10px; }
+
+  .steps b {
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 0.5px 4px;
+    border-radius: 4px;
+    font-size: 9.5px;
+    white-space: nowrap;
+  }
+
+  /* Bottom Footer */
+  .foot {
+    padding: 10px 0.55in;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .price {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .price small {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    color: var(--ink-3);
+    font-size: 8.8px;
+    margin-left: 4px;
+  }
+
+  .attrib {
+    font-family: var(--font-mono);
+    font-size: 8.6px;
+    color: var(--ink-3);
+    text-align: right;
+  }
 </style>
 </head>
 <body>
-  <div class="head">
-    <h1>Grok<span class="scope">Scope</span> 🔭</h1>
-    <div class="tag">Real-time developer community intelligence from X — in your terminal</div>
-  </div>
+  <div class="sheet">
+    <header class="topbar">
+      <div class="topbar-left">
+        <svg class="brand-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="0.75" y="0.75" width="14.5" height="14.5" rx="2" stroke="currentColor" stroke-width="1.25"/>
+          <rect x="3" y="3" width="5.5" height="5.5" rx="0.75" fill="var(--accent)"/>
+          <line x1="10.25" y1="3.5" x2="13" y2="3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/>
+          <line x1="10.25" y1="6.5" x2="13" y2="6.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/>
+          <line x1="3" y1="11.5" x2="13" y2="11.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/>
+        </svg>
+        <span class="brand-tag">Booyaka101 / CLI / Intelligence</span>
+      </div>
+      <div class="topbar-right">
+        <span class="status-pill"><span class="status-dot"></span>LIVE X_SEARCH</span>
+        <span>MIT · NODE 22+ · BYOK</span>
+      </div>
+    </header>
 
-  <p class="lede">Stop deciding your stack from year-old blog posts. GrokScope asks <b>Grok 4.5</b> (with its native <b>X search tool</b>) what developers are saying <b>this week</b> — and every claim comes back cited to real X posts, as clickable links with recency tags.</p>
+    <div class="metric-bar">
+      <div class="metric-cell">
+        <span class="metric-k">01 / Engine</span>
+        <span class="metric-v">Grok 4.5 + x_search</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-k">02 / Modes</span>
+        <span class="metric-v">ask · compare · trending</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-k">03 / Citations</span>
+        <span class="metric-v">OSC-8 + snowflake dates</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-k">04 / Cost Range</span>
+        <span class="metric-v">~$0.15-$0.30 / query</span>
+      </div>
+    </div>
 
-  <div class="term"><span class="p">$</span> grokscope ask <span class="v">"bun vs node in 2026"</span>
+    <main class="content">
+      <div class="hero">
+        <div>
+          <h1>Grok<span class="scope">Scope</span></h1>
+          <div class="tag">Real-time developer community intelligence from X, in your terminal</div>
+        </div>
+        <div class="hero-badge">npm i -g grokscope</div>
+      </div>
+
+      <p class="lede">Stop deciding your stack from year-old blog posts. GrokScope asks <b>Grok 4.5</b> (with its native <b>X search tool</b>) what developers are saying <b>this week</b>, and every claim comes back cited to real X posts as clickable links with recency tags.</p>
+
+      <div class="term-card">
+        <div class="term-bar">
+          <div class="term-bar-left">
+            <svg class="term-mark" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="0.75" y="0.75" width="14.5" height="14.5" rx="2" stroke="currentColor" stroke-width="1.25"/>
+              <rect x="3" y="3" width="5.5" height="5.5" rx="0.75" fill="#f06a43"/>
+              <line x1="10.25" y1="3.5" x2="13" y2="3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/>
+              <line x1="10.25" y1="6.5" x2="13" y2="6.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/>
+              <line x1="3" y1="11.5" x2="13" y2="11.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/>
+            </svg>
+            <span class="term-bar-title">grokscope / Windows Terminal</span>
+          </div>
+          <span class="term-bar-meta">TTY · OSC-8</span>
+        </div>
+        <div class="term"><span class="p">❯</span> grokscope ask <span class="v">"bun vs node in 2026"</span>
 
 <span class="h">What Developers Are Saying</span>
 Users report real gains switching: one developer said moving from Node to Bun
-"was a game changer… cut process usage across all my services by over 20%" <span class="c">[1]</span>.
+"was a game changer... cut process usage across all my services by over 20%" <span class="c">[1]</span>.
 Colin (Zod creator, now building Nub) put it bluntly: "unless you're using the
 Bun runtime on your production servers, you shouldn't be using it in dev, and
 virtually everyone still deploys to Node." <span class="c">[2]</span>
@@ -70,52 +610,85 @@ and pure DX dominate.
 <span class="h">Sources</span>
   1. <span class="c">https://x.com/bartdominiak/status/2076939953653621055</span> <span class="d">(2d ago)</span>
   2. <span class="c">https://x.com/colinhacks/status/2075813969919607076</span> <span class="d">(5d ago)</span>
-  3. <span class="c">https://x.com/jdalton/status/2077411139361644675</span> <span class="d">(today)</span>
-<span class="d">70,821 tokens · ~$0.1520</span></div>
+  3. <span class="c">https://x.com/jdalton/status/2077411139361644675</span> <span class="d">(today)</span></div>
+        <div class="term-foot">
+          <span>70,821 tokens · ~$0.1520</span>
+          <span class="ok">3 cited posts verified</span>
+        </div>
+      </div>
 
-  <div class="cols">
-    <div class="col">
-      <h2>Three commands</h2>
-      <div class="term"><span class="p">$</span> grokscope <span class="v">ask</span> "htmx in production?"
-<span class="d">→ 30-day research, ≥3 cited posts,
-  ends with a Community Verdict</span>
+      <div class="cols">
+        <div class="col">
+          <section>
+            <div class="sec-head">
+              <h2 class="sec-title"><span class="sec-num">01</span> / Three commands</h2>
+            </div>
+            <div class="term-card">
+              <div class="term" style="padding: 10px 13px; font-size: 8.8px; line-height: 1.48;"><span class="p">$</span> grokscope <span class="v">ask</span> "htmx in production?"
+<span class="d">-> 30-day research, >=3 cited posts,
+   ends with a Community Verdict</span>
 
 <span class="p">$</span> grokscope <span class="v">compare</span> react solidjs
-<span class="d">→ pros/cons per side from real posts,
-  winner with caveats</span>
+<span class="d">-> pros/cons per side from real posts,
+   winner with caveats</span>
 
 <span class="p">$</span> grokscope <span class="v">trending</span> --topics "rust,go,zig"
-<span class="d">→ sentiment + top concern + momentum,
-  one paragraph per topic</span></div>
-      <h2>Use-case ideas</h2>
-      <ul>
-        <li><b>Stack decisions</b> — sanity-check a framework choice against this week's sentiment before committing.</li>
-        <li><b>Newsletter &amp; content research</b> — <code>trending</code> is a ready-made "state of X" section with sources.</li>
-        <li><b>DevRel monitoring</b> — <code>ask "our-sdk pain points" --days 7</code> in CI, piped to Slack.</li>
-        <li><b>Migration timing</b> — watch momentum turn before you jump (or don't).</li>
-      </ul>
-    </div>
-    <div class="col">
-      <h2>Why it's different</h2>
-      <ul>
-        <li><b>Live, not indexed</b> — Grok 4.5's server-side x_search reads X in real time; no stale SEO content.</li>
-        <li><b>Every claim cited</b> — inline numbered citations, rendered as clickable terminal hyperlinks (OSC 8).</li>
-        <li><b>Recency tags</b> — post dates decoded from X snowflake IDs: you see <i>(4d ago)</i>, not "recently".</li>
-        <li><b>Filters &amp; automation</b> — <code>--handles</code>, <code>--exclude</code>, <code>--days</code>; <code>--json</code> for CI, <code>--md</code> for newsletters, <code>doctor</code> for setup checks.</li>
-        <li><b>BYOK = private</b> — your xAI key, your data; the cost is printed after every query (~$0.15–$0.30, since x_search pulls dozens of real posts into context).</li>
-      </ul>
-      <h2>Setup in 2 minutes</h2>
-      <div class="steps">
-        <div>Grab an API key at <b>console.x.ai</b> and <b>add credits</b> — a new team starts with none (~$0.15–$0.30 a query).</div>
-        <div><code>export GROK_API_KEY=xai-…</code></div>
-        <div><code>npm install -g grokscope</code> — done. Works on macOS, Linux, Windows (Node ≥ 22).</div>
-      </div>
-    </div>
-  </div>
+<span class="d">-> sentiment + top concern + momentum,
+   one paragraph per topic</span></div>
+            </div>
+          </section>
 
-  <div class="foot">
-    <div class="price">Free &amp; open source <small>· MIT license · bring your own xAI key · npm i -g grokscope</small></div>
-    <div>GrokScope — not affiliated with xAI or X Corp.</div>
+          <section>
+            <div class="sec-head">
+              <h2 class="sec-title"><span class="sec-num">02</span> / Use-case ideas</h2>
+            </div>
+            <div class="card">
+              <ul>
+                <li><b>Stack decisions:</b> sanity-check a framework choice against this week's sentiment before committing.</li>
+                <li><b>Newsletter &amp; content research:</b> <code>trending</code> is a ready-made "state of X" section with sources.</li>
+                <li><b>DevRel monitoring:</b> <code style="white-space: nowrap;">ask "our-sdk pain points" --days 7</code> in CI, piped to Slack.</li>
+                <li><b>Migration timing:</b> watch momentum turn before you jump (or don't).</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <div class="col">
+          <section>
+            <div class="sec-head">
+              <h2 class="sec-title"><span class="sec-num">03</span> / Why it's different</h2>
+            </div>
+            <div class="card">
+              <ul>
+                <li><b>Live, not indexed:</b> Grok 4.5's server-side x_search reads X in real time; no stale SEO content.</li>
+                <li><b>Every claim cited:</b> inline numbered citations, rendered as clickable terminal hyperlinks (OSC 8).</li>
+                <li><b>Recency tags:</b> post dates decoded from X snowflake IDs: you see <i>(4d ago)</i>, not "recently".</li>
+                <li><b>Filters &amp; automation:</b> <code>--handles</code>, <code>--exclude</code>, <code>--days</code>; <code>--json</code> for CI, <code>--md</code> for newsletters, <code>doctor</code> for setup checks.</li>
+                <li><b>BYOK = private:</b> your xAI key, your data; the cost is printed after every query (~$0.15-$0.30, since x_search pulls dozens of real posts into context).</li>
+              </ul>
+            </div>
+          </section>
+
+          <section>
+            <div class="sec-head">
+              <h2 class="sec-title"><span class="sec-num">04</span> / Setup in 2 minutes</h2>
+            </div>
+            <div class="card">
+              <div class="steps">
+                <div>Grab an API key at <b>console.x.ai</b> and <b>add credits</b>. A new team starts with none (~$0.15-$0.30 a query).</div>
+                <div><code>export GROK_API_KEY=xai-...</code></div>
+                <div><code>npm install -g grokscope</code> and you're done. Works on macOS, Linux, Windows (Node &gt;= 22).</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <div class="price">Free &amp; open source <small>· MIT license · bring your own xAI key · npm i -g grokscope</small></div>
+      <div class="attrib">Christo Bosch / Booyaka101 · Not affiliated with xAI or X Corp.</div>
+    </footer>
   </div>
 </body>
 </html>

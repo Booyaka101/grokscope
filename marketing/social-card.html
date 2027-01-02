@@ -1,38 +1,356 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><style>
-  * { margin:0; padding:0; box-sizing:border-box; }
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    color-scheme: dark;
+
+    /* Surfaces & Ink - Crisp Obsidian Dark (Booyaka v3) */
+    --bg: #0c0c0d;
+    --surface: #131315;
+    --surface-2: #1a1a1d;
+    --surface-subtle: #1f1f23;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --ink: #f4f4f6;
+    --ink-2: #a1a1aa;
+    --ink-3: #7c7c86;
+
+    /* Brand Accent - Signal Terracotta */
+    --accent: #f06a43;
+    --accent-soft: rgba(240, 106, 67, 0.14);
+    --accent-ink: #ffb39b;
+
+    /* Translucent Semantic Tokens */
+    --forest: #34d399;
+    --forest-soft: rgba(52, 211, 153, 0.13);
+    --forest-ink: #a7f3d0;
+    --ochre: #fbbf24;
+    --steel: #60a5fa;
+
+    /* Chrome & Elevation */
+    --dot-grid: rgba(255, 255, 255, 0.06);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+    --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.50);
+    --radius-sm: 6px;
+    --radius: 10px;
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    accent-color: var(--accent);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
   /* GitHub renders social previews at exactly 1280x640. Anything else gets centre-cropped. */
-  body { width:1280px; height:640px; background:linear-gradient(135deg,#1d9bf0 0%,#0a4d7a 100%);
-         font-family:"Segoe UI",system-ui,sans-serif; display:flex; flex-direction:column;
-         justify-content:center; padding:0 62px; color:#fff; }
-  .name { font-size:60px; font-weight:800; letter-spacing:-1.5px; }
-  .name span { color:#0f1419; }
-  .tag { font-size:25px; font-weight:500; opacity:.95; margin-top:8px; }
-  .term { margin-top:26px; background:#0f1419; border-radius:11px; padding:20px 24px;
-          font-family:"Cascadia Code",Consolas,monospace; font-size:15px; line-height:1.72;
-          box-shadow:0 16px 44px rgba(0,0,0,.42);
-          white-space:pre-wrap; }  /* without this every newline collapses into one run-on line */
-  .p { color:#7ee787; } .v { color:#ffa657; }
-  .b { color:#fff; font-weight:700; }
-  .c { color:#58a6ff; text-decoration:underline; }
-  .d { color:#8b949e; }
-  .foot { margin-top:22px; display:flex; gap:26px; align-items:center; font-size:19px; font-weight:600; }
-  .pill { background:rgba(255,255,255,.16); padding:7px 17px; border-radius:999px; }
-</style></head>
+  body {
+    width: 1280px;
+    height: 640px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .topbar {
+    height: 52px;
+    padding: 0 48px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-mark {
+    display: block;
+    width: 20px;
+    height: 20px;
+    color: var(--ink);
+  }
+
+  .brand-tag {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--ink-3);
+  }
+
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--forest);
+  }
+
+  .stage {
+    flex: 1;
+    padding: 0 54px;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+    background-size: 20px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 30px;
+  }
+
+  .hero {
+    border-left: 4px solid var(--accent);
+    padding-left: 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 28px;
+  }
+
+  .name {
+    font-size: 62px;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .name span {
+    color: var(--accent);
+  }
+
+  .tag {
+    font-size: 23px;
+    font-weight: 450;
+    color: var(--ink-2);
+    margin-top: 12px;
+    line-height: 1.3;
+  }
+
+  .tag b {
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  .badges {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .pill-accent {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    border: 1px solid rgba(240, 106, 67, 0.30);
+    color: var(--accent-ink);
+    white-space: nowrap;
+  }
+
+  .pill-neutral {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .term-card {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+
+  .term-bar {
+    height: 38px;
+    padding: 0 20px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .term-bar-title {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  .term-bar-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    background: var(--forest-soft);
+    color: var(--forest-ink);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  .term-bar-meta .live-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .term {
+    padding: 22px 26px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--ink);
+    white-space: pre-wrap; /* without this every newline collapses into one run-on line */
+  }
+
+  .p { color: var(--accent); font-weight: 700; }
+  .v { color: var(--ochre); font-weight: 600; }
+  .b { color: var(--ink); font-weight: 700; }
+  .c { color: var(--steel); text-decoration: underline; text-underline-offset: 2px; }
+  .d { color: var(--ink-3); }
+
+  .metric-bar {
+    height: 82px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    flex-shrink: 0;
+  }
+
+  .metric-cell {
+    padding: 0 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .metric-cell:first-child {
+    padding-left: 54px;
+  }
+
+  .metric-cell + .metric-cell {
+    border-left: 1px solid var(--border);
+  }
+
+  .metric-k {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .metric-v {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 19px;
+    font-weight: 650;
+    color: var(--ink);
+  }
+</style>
+</head>
 <body>
-  <div class="name">Grok<span>Scope</span> 🔭</div>
-  <div class="tag">What developers are saying on X <b>this week</b> — cited, in your terminal.</div>
-  <div class="term"><span class="p">❯</span> grokscope ask <span class="v">"bun vs node in 2026"</span>
+  <header class="topbar">
+    <div class="topbar-left">
+      <svg class="brand-mark" width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <rect x="0.75" y="0.75" width="14.5" height="14.5" rx="2" stroke="currentColor" stroke-width="1.25"/>
+        <rect x="3" y="3" width="5.5" height="5.5" rx="0.75" fill="var(--accent)"/>
+        <line x1="10.25" y1="3.5" x2="13" y2="3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/>
+        <line x1="10.25" y1="6.5" x2="13" y2="6.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/>
+        <line x1="3" y1="11.5" x2="13" y2="11.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/>
+      </svg>
+      <span class="brand-tag">Booyaka101 / CLI / Intelligence</span>
+    </div>
+    <div class="topbar-right">
+      <span class="live-dot"></span>
+      <span>v1.6.2 · NODE 22+ · MIT</span>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="hero">
+      <div>
+        <div class="name">Grok<span>Scope</span></div>
+        <div class="tag">What developers are saying on X <b>this week</b>: cited, in your terminal.</div>
+      </div>
+      <div class="badges">
+        <span class="pill-accent">npm i -g grokscope</span>
+        <span class="pill-neutral">MIT · BYOK · Node ≥ 22</span>
+      </div>
+    </div>
+
+    <div class="term-card">
+      <div class="term-bar">
+        <span class="term-bar-title">grokscope / Windows Terminal</span>
+        <span class="term-bar-meta"><span class="live-dot"></span>TTY · OSC-8</span>
+      </div>
+      <div class="term"><span class="p">❯</span> grokscope ask <span class="v">"bun vs node in 2026"</span>
 
 <span class="b">Community Verdict</span>
-Node remains the safe default for production and large teams; Bun is
-preferred for greenfield, CLIs, and anything where startup time and
-pure DX dominate.
+Node remains the safe default for production and large teams; Bun is preferred
+for greenfield, CLIs, and anything where startup time and pure DX dominate.
 
 <span class="d">  1.</span> <span class="c">https://x.com/colinhacks/status/2075813969919607076</span> <span class="d">(5d ago)</span>
 <span class="d">  2.</span> <span class="c">https://x.com/jdalton/status/2077411139361644675</span> <span class="d">(today)</span></div>
-  <div class="foot">
-    <span class="pill">npm i -g grokscope</span>
-    <span>MIT · BYOK · Node ≥ 22</span>
-  </div>
-</body></html>
+    </div>
+  </main>
+
+  <footer class="metric-bar">
+    <div class="metric-cell">
+      <span class="metric-k">01 / Engine</span>
+      <span class="metric-v">Grok 4.7 + x_search</span>
+    </div>
+    <div class="metric-cell">
+      <span class="metric-k">02 / Modes</span>
+      <span class="metric-v">ask · compare · watch</span>
+    </div>
+    <div class="metric-cell">
+      <span class="metric-k">03 / Output</span>
+      <span class="metric-v">OSC-8 · JSON · MD</span>
+    </div>
+    <div class="metric-cell">
+      <span class="metric-k">04 / Billing</span>
+      <span class="metric-v">Exact Cost Ticks</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -3,7 +3,6 @@ Booyaka101 0
 CCTracker 0
 FirstLogin 0
 FirstLoginV2 0
-Scrap 1
 actions-attic 0
 agent-plugins-conformance-kit 2
 agentscript-nvim 2
@@ -61,6 +60,7 @@ porter 1
 quackworks 0
 readalign 4
 rim-loadorder-agent 0
+rimbench 0
 rimbisect 2
 rimpatch 0
 rimsave-xray 0
@@ -70,4 +70,4 @@ runner-drift 0
 rust-symbol-audit 2
 rust-symbol-audit-demo 0
 scanverdict 0
-TOTALS 1 5
+TOTALS 1 4

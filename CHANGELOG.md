@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.3 - 2027-01-02
+
+- **Marketing & visual system:** applied the Booyaka v3 design system (Pure Paper Light and Crisp Obsidian Dark with Signal Terracotta accent, zero external CDNs) to `marketing/one-pager.html`, `marketing/social-card.html`, `marketing/render-shot.mjs`, `marketing/screenshot-ask.html`, and `marketing/screenshot-trending.html`, and aligned `marketing/one-pager.html` model references with `Grok 4.7`.
+- **Version sync:** bumped `package.json`, `package-lock.json`, `src/cli.ts`, `marketing/social-card.html`, and `.github/readme-spec.json` to `1.6.3`.
+
 ## 1.6.2 - 2026-12-30
 
 - **Security:** stopped printing API key prefixes/suffixes in `grokscope doctor` output (now prints `API key: set`), parsed stdout URLs with `new URL(...)` in `test/e2e.mjs`, escaped quotes/apostrophes and restricted `href` schemes to `http:`/`https:` in `marketing/render-shot.mjs`, and stopped parsing malformed OSC 8 sequences missing their terminator.
